@@ -157,10 +157,17 @@ body {
 .marquee-track {
   display: flex;
   width: max-content;
-  animation: marqueeScroll 32s linear infinite;
+  animation: marqueeScroll 34s linear infinite;
 }
 
-.marquee-track:hover {
+.marquee-track-reverse {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 38s linear infinite reverse;
+}
+
+.marquee-track:hover,
+.marquee-track-reverse:hover {
   animation-play-state: paused;
 }
 
@@ -169,13 +176,67 @@ body {
   -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
 }
 
+/* Magic UI Rotating Border Beam */
+@property --beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes beamRotate {
+  to {
+    --beam-angle: 360deg;
+  }
+}
+
+.border-beam-wrap {
+  position: relative;
+  border-radius: 1.05rem;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--beam-angle),
+    transparent 0deg,
+    transparent 240deg,
+    rgba(59, 130, 246, 0.9) 295deg,
+    rgba(34, 211, 238, 1) 325deg,
+    rgba(99, 102, 241, 0.9) 348deg,
+    transparent 360deg
+  );
+  animation: beamRotate 6s linear infinite;
+}
+
+/* Magic UI Animated SVG Beam Pulse */
+@keyframes svgBeamFlow {
+  0% {
+    stroke-dashoffset: 240;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.svg-beam-path {
+  stroke-dasharray: 48 192;
+  animation: svgBeamFlow 2.8s linear infinite;
+}
+
+.svg-beam-path-delayed {
+  stroke-dasharray: 44 196;
+  animation: svgBeamFlow 3.3s linear infinite;
+  animation-delay: -1.1s;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
   .aurora-orb-primary,
   .aurora-orb-secondary,
-  .marquee-track {
+  .marquee-track,
+  .marquee-track-reverse,
+  .border-beam-wrap,
+  .svg-beam-path,
+  .svg-beam-path-delayed {
     animation: none !important;
   }
   *,

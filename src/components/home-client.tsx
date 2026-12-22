@@ -3,13 +3,15 @@
 import { ArrowRight, Check, Copy } from "lucide-react";
 import Link from "next/link";
 import React, { useState } from "react";
-import { ArchitectureTabs } from "@/components/architecture-tabs";
+import { AnimatedBeamPipeline } from "@/components/animated-beam-pipeline";
 import { BentoShowcase } from "@/components/bento-showcase";
 import { FaqSection } from "@/components/faq-section";
 import { LiveWorkbench } from "@/components/live-workbench";
 import { NewsletterSection } from "@/components/newsletter-section";
 import { PricingSection } from "@/components/pricing-section";
+import { ProductShowcase } from "@/components/product-showcase";
 import { StackMarquee } from "@/components/stack-marquee";
+import { TestimonialsMarquee } from "@/components/testimonials-marquee";
 import { useI18n } from "@/lib/i18n/provider";
 
 const BOOTSTRAP_CMD =
@@ -31,8 +33,26 @@ export function HomeClient() {
 
   return (
     <div>
-      {/* Atmospheric Hero: Architectural Grid + Dual Aurora Orbs + Monumental Headline + Luminous Workbench */}
+      {/* Atmospheric 3D Prism Hero + Architectural Grid + Rotating Border-Beam Workbench */}
       <section className="relative overflow-hidden pt-12 pb-16 sm:pt-20 sm:pb-24">
+        {/* Bespoke 3D Glass Prism Artwork (subtle radial mask for effortless legibility) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[560px] overflow-hidden opacity-25 dark:opacity-55"
+          style={{
+            maskImage:
+              "radial-gradient(ellipse 75% 70% at 50% 28%, #000 18%, transparent 80%)",
+            WebkitMaskImage:
+              "radial-gradient(ellipse 75% 70% at 50% 28%, #000 18%, transparent 80%)",
+          }}
+        >
+          <img
+            src="/images/hero-prism.jpg"
+            alt=""
+            className="h-full w-full object-cover object-center scale-105"
+          />
+        </div>
+
         <div
           aria-hidden="true"
           className="hero-grid pointer-events-none absolute inset-0"
@@ -48,7 +68,7 @@ export function HomeClient() {
 
         <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
           <div className="mx-auto max-w-4xl text-center">
-            <h1 className="text-[clamp(2.4rem,5.6vw,4.75rem)] font-extrabold leading-[1.02] tracking-[-0.035em] text-[var(--text-primary)]">
+            <h1 className="text-[clamp(2.45rem,5.6vw,4.75rem)] font-extrabold leading-[1.02] tracking-[-0.035em] text-[var(--text-primary)]">
               {locale === "zh" ? (
                 <>
                   第一天上线，支付、积分与{" "}
@@ -70,7 +90,7 @@ export function HomeClient() {
             <div className="mt-8 flex justify-center">
               <Link
                 href="/app"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-6 text-base font-semibold text-white shadow-lg shadow-blue-600/25 hover:bg-[var(--accent-hover)] transition-colors duration-150"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-6 text-base font-semibold text-white shadow-lg shadow-blue-600/30 hover:bg-[var(--accent-hover)] transition-colors duration-150"
               >
                 <span>{dict.hero.primaryCta}</span>
                 <ArrowRight className="h-4 w-4" />
@@ -78,7 +98,7 @@ export function HomeClient() {
             </div>
           </div>
 
-          <div className="mt-12 sm:mt-14 rounded-2xl workbench-glow">
+          <div className="mt-12 sm:mt-14 border-beam-wrap workbench-glow">
             <LiveWorkbench compact />
           </div>
         </div>
@@ -87,12 +107,17 @@ export function HomeClient() {
       {/* Infinite Tech Stack Marquee */}
       <StackMarquee />
 
-      {/* Interactive Spotlight Bento Showcase */}
-      <BentoShowcase />
+      {/* Magic UI Animated Beam Orchestration Pipeline */}
+      <AnimatedBeamPipeline />
 
-      {/* Deep Architecture Code Inspector */}
+      {/* Interactive Browser-Framed Product Screen Showcase */}
       <div className="border-t border-[var(--border-hairline)]">
-        <ArchitectureTabs />
+        <ProductShowcase />
+      </div>
+
+      {/* Interactive Spotlight Bento Grid */}
+      <div className="border-t border-[var(--border-hairline)]">
+        <BentoShowcase />
       </div>
 
       {/* 3-Step Activation Workflow */}
@@ -150,8 +175,13 @@ export function HomeClient() {
         </div>
       </section>
 
-      {/* Pricing */}
+      {/* Pricing (with Rotating Border Beam on Pro) */}
       <PricingSection />
+
+      {/* 2-Row Opposite-Direction Founder Testimonials Marquee */}
+      <div className="border-t border-[var(--border-hairline)]">
+        <TestimonialsMarquee />
+      </div>
 
       {/* FAQ */}
       <div className="border-t border-[var(--border-hairline)]">

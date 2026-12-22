@@ -149,46 +149,48 @@ export function PricingSection() {
           </button>
         </div>
 
-        {/* Pro Tier (Elevated Recommended) */}
-        <div className="flex flex-col justify-between rounded-2xl border-2 border-[var(--accent)] bg-[var(--bg-surface)] p-7 shadow-md">
-          <div className="space-y-5">
-            <div className="space-y-1.5">
-              <h3 className="text-lg font-bold text-[var(--text-primary)]">
-                {dict.pricing.plans.pro.name}
-              </h3>
-              <p className="text-sm text-[var(--text-secondary)]">
-                {dict.pricing.plans.pro.description}
-              </p>
+        {/* Pro Tier (Elevated Recommended with Rotating Border Beam) */}
+        <div className="border-beam-wrap shadow-xl shadow-blue-600/15">
+          <div className="flex h-full flex-col justify-between rounded-[0.95rem] bg-[var(--bg-surface)] p-7">
+            <div className="space-y-5">
+              <div className="space-y-1.5">
+                <h3 className="text-lg font-bold text-[var(--text-primary)]">
+                  {dict.pricing.plans.pro.name}
+                </h3>
+                <p className="text-sm text-[var(--text-secondary)]">
+                  {dict.pricing.plans.pro.description}
+                </p>
+              </div>
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-4xl font-extrabold tracking-tight tabular-nums text-[var(--text-primary)]">
+                  {formatUsd(proSku.priceCents)}
+                </span>
+                <span className="text-sm text-[var(--text-secondary)]">
+                  {interval === "yearly" ? dict.pricing.perYear : dict.pricing.perMonth}
+                </span>
+              </div>
+              <ul className="space-y-3 border-t border-[var(--border-hairline)] pt-5">
+                {dict.pricing.plans.pro.features.map((feat) => (
+                  <li
+                    key={feat}
+                    className="flex items-start gap-2.5 text-sm text-[var(--text-primary)]"
+                  >
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                    <span>{feat}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-4xl font-extrabold tracking-tight tabular-nums text-[var(--text-primary)]">
-                {formatUsd(proSku.priceCents)}
-              </span>
-              <span className="text-sm text-[var(--text-secondary)]">
-                {interval === "yearly" ? dict.pricing.perYear : dict.pricing.perMonth}
-              </span>
-            </div>
-            <ul className="space-y-3 border-t border-[var(--border-hairline)] pt-5">
-              {dict.pricing.plans.pro.features.map((feat) => (
-                <li
-                  key={feat}
-                  className="flex items-start gap-2.5 text-sm text-[var(--text-primary)]"
-                >
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                  <span>{feat}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
 
-          <button
-            type="button"
-            disabled={loadingSku !== null}
-            onClick={() => handleCheckout(proSku.id)}
-            className="mt-8 h-11 w-full rounded-xl bg-[var(--accent)] text-sm font-semibold text-white hover:bg-[var(--accent-hover)] disabled:opacity-50 transition-colors duration-150"
-          >
-            {loadingSku === proSku.id ? "..." : dict.pricing.plans.pro.cta}
-          </button>
+            <button
+              type="button"
+              disabled={loadingSku !== null}
+              onClick={() => handleCheckout(proSku.id)}
+              className="mt-8 h-11 w-full rounded-xl bg-[var(--accent)] text-sm font-semibold text-white hover:bg-[var(--accent-hover)] disabled:opacity-50 transition-colors duration-150"
+            >
+              {loadingSku === proSku.id ? "..." : dict.pricing.plans.pro.cta}
+            </button>
+          </div>
         </div>
 
         {/* Lifetime Tier */}
