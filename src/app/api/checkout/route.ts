@@ -1,0 +1,111 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { getSku } from "@/config/site";
+import { buildCheckoutLineItem, getStripeClient } from "@/lib/billing/stripe";
+import { createAdminSupabaseClient } from "@/lib/supabase/admin";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { getAuthenticatedUser } from "@/lib/supabase/server";
+import { getAppUrl } from "@/lib/utils";
+
+const checkoutSchema = z.object({
+  sku: z.string().min(1).max(40),
+});
+
+export async function POST(request: Request) {
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
+  }
+
+  const parsed = checkoutSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Invalid SKU." }, { status: 400 });
+  }
+
+  const sku = getSku(parsed.data.sku);
+  if (!sku) {
+    return NextResponse.json({ error: "Unknown SKU." }, { status: 400 });
+  }
+
+  // Always enforce 401 for account-bound SKUs
+  const user = await getAuthenticatedUser();
+  if (!user) {
+    return NextResponse.json(
+      {
+        error: isSupabaseConfigured()
+          ? "Authentication required to start checkout."
+          : "Configure Supabase & Stripe keys in .env.local for live Checkout.",
+        requiresAuth: true,
+        demoMode: !isSupabaseConfigured(),
+      },
+      { status: 401 }
+    );
+  }
+
+  const stripe = getStripeClient();
+  if (!stripe) {
+    return NextResponse.json(
+      {
+        error: "Stripe is not configured yet. Add STRIPE_SECRET_KEY in .env.local.",
+        demoMode: true,
+      },
+      { status: 503 }
+    );
+  }
+
+  const admin = createAdminSupabaseClient();
+  let orderId: string | undefined;
+  let stripeCustomerId: string | undefined;
+
+  if (admin) {
+    const { data: profile } = await admin
+      .from("profiles")
+      .select("stripe_customer_id")
+      .eq("id", user.id)
+      .maybeSingle();
+    stripeCustomerId = profile?.stripe_customer_id ?? undefined;
+
+    const { data: order } = await admin
+      .from("orders")
+      .insert({
+        user_id: user.id,
+        sku: sku.id,
+        amount_cents: sku.priceCents,
+        currency: sku.currency,
+        status: "pending",
+      })
+      .select("id")
+      .single();
+    orderId = order?.id;
+  }
+
+  const appUrl = getAppUrl();
+  const session = await stripe.checkout.sessions.create({
+    mode: sku.mode,
+    customer: stripeCustomerId,
+    customer_email: stripeCustomerId ? undefined : user.email ?? undefined,
+    line_items: [buildCheckoutLineItem(sku)],
+    allow_promotion_codes: true,
+    success_url: `${appUrl}/dashboard?checkout=success&sku=${sku.id}`,
+    cancel_url: `${appUrl}/pricing?checkout=canceled`,
+    metadata: {
+      orderId: orderId ?? "",
+      userId: user.id,
+      sku: sku.id,
+    },
+  });
+
+  if (admin && orderId) {
+    await admin
+      .from("orders")
+      .update({ stripe_session_id: session.id })
+      .eq("id", orderId);
+  }
+
+  return NextResponse.json({
+    checkoutUrl: session.url,
+    sessionId: session.id,
+  });
+}

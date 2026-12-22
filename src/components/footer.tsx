@@ -1,0 +1,123 @@
+"use client";
+
+import Link from "next/link";
+import React from "react";
+import { siteConfig } from "@/config/site";
+import { useI18n } from "@/lib/i18n/provider";
+
+export function Footer() {
+  const { dict } = useI18n();
+  const year = new Date().getFullYear();
+
+  return (
+    <footer className="border-t border-[var(--border-hairline)] bg-[var(--bg-surface)]">
+      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="space-y-3">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-2 text-base font-bold tracking-tight text-[var(--text-primary)]"
+            >
+              <span
+                aria-hidden="true"
+                className="flex h-6 w-6 items-center justify-center rounded-md bg-[var(--accent)] text-white text-xs font-bold"
+              >
+                {siteConfig.brand.name.slice(0, 1)}
+              </span>
+              <span>{siteConfig.brand.name}</span>
+            </Link>
+            <p className="text-sm leading-relaxed text-[var(--text-secondary)] max-w-xs">
+              {dict.footer.mission}
+            </p>
+          </div>
+
+          <div className="space-y-3">
+            <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+              {dict.footer.colProduct}
+            </h3>
+            <ul className="space-y-2.5 text-sm text-[var(--text-secondary)]">
+              <li>
+                <Link href="/app" className="hover:text-[var(--text-primary)] transition-colors">
+                  {dict.nav.studio}
+                </Link>
+              </li>
+              <li>
+                <Link href="/pricing" className="hover:text-[var(--text-primary)] transition-colors">
+                  {dict.nav.pricing}
+                </Link>
+              </li>
+              <li>
+                <Link href="/dashboard" className="hover:text-[var(--text-primary)] transition-colors">
+                  {dict.nav.dashboard}
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          <div className="space-y-3">
+            <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+              {dict.footer.colResources}
+            </h3>
+            <ul className="space-y-2.5 text-sm text-[var(--text-secondary)]">
+              <li>
+                <Link href="/#faq" className="hover:text-[var(--text-primary)] transition-colors">
+                  {dict.nav.faq}
+                </Link>
+              </li>
+              <li>
+                <Link href="/api/health" className="hover:text-[var(--text-primary)] transition-colors">
+                  {dict.footer.health}
+                </Link>
+              </li>
+              <li>
+                <Link href="/login" className="hover:text-[var(--text-primary)] transition-colors">
+                  {dict.nav.signIn}
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          <div className="space-y-3">
+            <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+              {dict.footer.colLegal}
+            </h3>
+            <ul className="space-y-2.5 text-sm text-[var(--text-secondary)]">
+              <li>
+                <Link href="/privacy" className="hover:text-[var(--text-primary)] transition-colors">
+                  {dict.footer.privacy}
+                </Link>
+              </li>
+              <li>
+                <Link href="/terms" className="hover:text-[var(--text-primary)] transition-colors">
+                  {dict.footer.terms}
+                </Link>
+              </li>
+              <li>
+                <Link href="/refund" className="hover:text-[var(--text-primary)] transition-colors">
+                  {dict.footer.refund}
+                </Link>
+              </li>
+              <li>
+                <a
+                  href={`mailto:${siteConfig.brand.supportEmail}`}
+                  className="hover:text-[var(--text-primary)] transition-colors"
+                >
+                  {siteConfig.brand.supportEmail}
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="mt-12 flex flex-col gap-2 border-t border-[var(--border-hairline)] pt-6 text-sm text-[var(--text-secondary)] sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            © {year} {siteConfig.brand.name}. {dict.footer.rights}
+          </p>
+          <p className="font-mono text-xs text-[var(--text-secondary)]">
+            {siteConfig.brand.slug}
+          </p>
+        </div>
+      </div>
+    </footer>
+  );
+}
