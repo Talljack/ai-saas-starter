@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { useI18n } from "@/lib/i18n/provider";
+import { trackEvent } from "@/lib/monitoring/analytics";
 
 export function NewsletterSection() {
   const { dict, locale } = useI18n();
@@ -37,6 +38,7 @@ export function NewsletterSection() {
       setStatus("done");
       setEmail("");
       setMessage(dict.newsletter.success);
+      trackEvent("newsletter_subscribed", { locale });
     } catch {
       setStatus("error");
       setMessage(dict.newsletter.invalidEmail);

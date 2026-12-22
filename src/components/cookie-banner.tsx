@@ -4,19 +4,20 @@ import Link from "next/link";
 import React, { useEffect, useState } from "react";
 import { siteConfig } from "@/config/site";
 import { useI18n } from "@/lib/i18n/provider";
+import {
+  COOKIE_CONSENT_EVENT,
+  COOKIE_CONSENT_KEY,
+  hasConfiguredAnalytics,
+} from "@/lib/monitoring/analytics";
 
-export const COOKIE_CONSENT_KEY = "aetherkit_cookie_consent";
-export const COOKIE_CONSENT_EVENT = "aetherkit:cookie-consent";
+export { COOKIE_CONSENT_EVENT, COOKIE_CONSENT_KEY };
 
 export default function CookieBanner() {
   const { locale } = useI18n();
   const isZh = locale === "zh";
   const [visible, setVisible] = useState(false);
 
-  const hasOptionalAnalytics = Boolean(
-    siteConfig.monitoring.plausibleDomain?.trim() ||
-      siteConfig.monitoring.gaMeasurementId?.trim()
-  );
+  const hasOptionalAnalytics = hasConfiguredAnalytics();
 
   useEffect(() => {
     // Auto-hide when disabled or when no optional tracking scripts are configured

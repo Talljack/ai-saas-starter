@@ -94,13 +94,20 @@ export const siteConfig = {
   /**
    * 5. Analytics & Monitoring Config
    * Leave env vars blank to keep zero third-party scripts loaded.
+   * Set `enableFunnelEvents: true` to forward custom conversion events via `trackEvent()`.
    */
   monitoring: {
     healthCheckEnabled: true,
     clientErrorReporting: true,
     structuredLogs: true,
+    enableFunnelEvents: false,
     plausibleDomain: process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN || "",
     gaMeasurementId: process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "",
+    umamiWebsiteId: process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID || "",
+    umamiScriptUrl:
+      process.env.NEXT_PUBLIC_UMAMI_SCRIPT_URL ||
+      "https://cloud.umami.is/script.js",
+    clarityProjectId: process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID || "",
   },
 
   /**

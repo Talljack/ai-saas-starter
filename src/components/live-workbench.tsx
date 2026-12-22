@@ -8,6 +8,7 @@ import { siteConfig } from "@/config/site";
 import { openAuthModal } from "@/lib/auth/events";
 import { useAuth } from "@/lib/auth/provider";
 import { useI18n } from "@/lib/i18n/provider";
+import { trackEvent } from "@/lib/monitoring/analytics";
 import { cn } from "@/lib/utils";
 
 export interface GenerationRecord {
@@ -131,6 +132,7 @@ export function LiveWorkbench({
         const data = await response.json().catch(() => ({}));
         if (response.status === 402) {
           setNeedsUpgrade(true);
+          trackEvent("paywall_402", { preset: activePreset.id });
         }
         setError(data.error || "Generation failed.");
         setStreaming(false);
@@ -159,6 +161,8 @@ export function LiveWorkbench({
         accumulated += chunk;
         setOutput(accumulated);
       }
+
+      trackEvent("ai_generate", { preset: activePreset.id, provider });
 
       onGenerated?.({
         id: `gen-${Date.now()}`,

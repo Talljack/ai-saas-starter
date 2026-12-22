@@ -26,6 +26,7 @@ import {
   resetMemoryLedgerForTests,
 } from "../src/lib/credits/ledger.ts";
 import { checkRateLimit, resetRateLimitsForTests } from "../src/lib/rate-limit.ts";
+import { hasConfiguredAnalytics, trackEvent } from "../src/lib/monitoring/analytics.ts";
 import { en } from "../src/lib/i18n/en.ts";
 import { zh } from "../src/lib/i18n/zh.ts";
 
@@ -193,4 +194,10 @@ test("file-based Markdown blog loads starter posts and extracts TOC headings", (
   const post = getBlogPostBySlug(posts[0].slug);
   assert.ok(post !== null);
   assert.ok(post.headings.length >= 2);
+});
+
+test("optional analytics stays disabled and safe no-op by default", () => {
+  assert.equal(siteConfig.monitoring.enableFunnelEvents, false);
+  assert.equal(hasConfiguredAnalytics(), false);
+  assert.doesNotThrow(() => trackEvent("ai_generate", { preset: "saas-copy" }));
 });
