@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import React from "react";
 import { FaqSection } from "@/components/faq-section";
 import { PricingSection } from "@/components/pricing-section";
+import { RoiCalculator } from "@/components/roi-calculator";
+import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
   title: "Pricing",
@@ -10,7 +12,12 @@ export const metadata: Metadata = {
 export default function PricingPage() {
   return (
     <div>
-      <PricingSection />
+      <PricingSection showComparison />
+      {siteConfig.features.roiCalculator && (
+        <div className="border-t border-[var(--border-hairline)]">
+          <RoiCalculator />
+        </div>
+      )}
       <div className="border-t border-[var(--border-hairline)]">
         <FaqSection />
       </div>

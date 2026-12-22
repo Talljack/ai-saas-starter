@@ -131,7 +131,7 @@ export function TestimonialsMarquee() {
   const isZh = locale === "zh";
 
   return (
-    <section className="py-20 sm:py-24 overflow-hidden">
+    <section className="py-14 sm:py-18 overflow-hidden">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="max-w-2xl space-y-3">
           <h2 className="text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">

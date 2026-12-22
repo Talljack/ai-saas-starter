@@ -11,7 +11,7 @@ import { cn, formatUsd } from "@/lib/utils";
 
 const PENDING_SKU_KEY = "aetherkit_pending_checkout_sku";
 
-function PricingSectionInner() {
+function PricingSectionInner({ showComparison = false }: { showComparison?: boolean }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const checkoutCanceled = searchParams.get("checkout") === "canceled";
@@ -84,7 +84,7 @@ function PricingSectionInner() {
   };
 
   return (
-    <section id="pricing" className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
+    <section id="pricing" className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-18">
       <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
         <div className="max-w-xl space-y-3">
           <h2 className="text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
@@ -303,8 +303,9 @@ function PricingSectionInner() {
         </button>
       </div>
 
-      {/* Feature Comparison Matrix (Localized & Aligned 1:1 with Server Quotas) */}
-      <div className="mt-10 overflow-x-auto rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
+      {/* Feature Comparison Matrix (shown on /pricing or when showComparison=true) */}
+      {showComparison && (
+        <div className="mt-10 overflow-x-auto rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
         <table className="w-full min-w-[560px] border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
@@ -369,6 +370,7 @@ function PricingSectionInner() {
           </tbody>
         </table>
       </div>
+      )}
 
       {/* Trust Strip */}
       <div className="mt-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-sm text-[var(--text-secondary)]">
@@ -389,10 +391,10 @@ function PricingSectionInner() {
   );
 }
 
-export function PricingSection() {
+export function PricingSection({ showComparison = false }: { showComparison?: boolean }) {
   return (
     <Suspense fallback={null}>
-      <PricingSectionInner />
+      <PricingSectionInner showComparison={showComparison} />
     </Suspense>
   );
 }

@@ -44,7 +44,7 @@ export function NewsletterSection() {
   };
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
+    <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
       <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-6 py-10 sm:px-10 sm:py-12">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
           <div className="space-y-2 lg:col-span-7">
