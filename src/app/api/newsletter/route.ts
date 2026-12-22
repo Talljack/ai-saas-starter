@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
-import { Resend } from "resend";
 import { z } from "zod";
 import { siteConfig } from "@/config/site";
 import { hashClientIp } from "@/lib/ai/guardrails";
+import { sendTransactionalEmail } from "@/lib/email/send";
+import { renderWelcomeEmail } from "@/lib/email/templates";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
-import { isResendConfigured } from "@/lib/supabase/config";
+import { getAppUrl } from "@/lib/utils";
 
 const subscribeSchema = z.object({
   email: z.string().email().max(160),
@@ -65,27 +66,15 @@ export async function POST(request: Request) {
     }
   }
 
-  // Only send Resend welcome email on brand-new inserts (prevents email-bombing duplicates)
-  if (isNewSubscriber && isResendConfigured()) {
-    try {
-      const resend = new Resend(process.env.RESEND_API_KEY!);
-      const from =
-        process.env.RESEND_FROM_EMAIL?.trim() || siteConfig.brand.supportEmail;
-      await resend.emails.send({
-        from: `${siteConfig.brand.name} <${from}>`,
-        to: normalizedEmail,
-        subject:
-          locale === "zh"
-            ? `欢迎订阅 ${siteConfig.brand.name}`
-            : `Welcome to ${siteConfig.brand.name}`,
-        text:
-          locale === "zh"
-            ? `感谢订阅 ${siteConfig.brand.name}。我们会定期分享 AI SaaS 工程架构、支付稳定性与增长实战。如需退订，请直接回复此邮件。`
-            : `Thanks for subscribing to ${siteConfig.brand.name}. We share practical notes on AI SaaS engineering, billing reliability, and growth. Reply anytime to unsubscribe.`,
-      });
-    } catch {
-      // Do not fail subscription if email transport has a transient issue
-    }
+  // Only send HTML welcome email on brand-new inserts (prevents email-bombing duplicates)
+  if (isNewSubscriber) {
+    const tpl = renderWelcomeEmail({ locale, appUrl: getAppUrl() });
+    await sendTransactionalEmail({
+      to: normalizedEmail,
+      subject: tpl.subject,
+      html: tpl.html,
+      text: tpl.text,
+    });
   }
 
   return NextResponse.json({ subscribed: true, email: normalizedEmail });

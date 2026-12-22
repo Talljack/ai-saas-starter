@@ -116,6 +116,7 @@ export const siteConfig = {
     newsletter: true,
     roiCalculator: true,
     testimonials: true,
+    blog: true,
     changelog: true,
     cookieConsent: true,
   },

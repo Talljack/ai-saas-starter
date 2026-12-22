@@ -1,9 +1,17 @@
 import assert from "node:assert/strict";
+import crypto from "node:crypto";
 import test from "node:test";
 import { siteConfig } from "../src/config/site.ts";
 import { decomposeQuery, retrieveWebSources } from "../src/lib/ai/agent-search.ts";
 import { validatePromptInput } from "../src/lib/ai/guardrails.ts";
 import { buildDemoResponse, chunkDemoText } from "../src/lib/ai/provider.ts";
+import { verifyCreemSignature } from "../src/lib/billing/creem.ts";
+import { getAllBlogPosts, getBlogPostBySlug } from "../src/lib/blog/posts.ts";
+import {
+  renderLowCreditsEmail,
+  renderPaymentReceiptEmail,
+  renderWelcomeEmail,
+} from "../src/lib/email/templates.ts";
 import {
   createUserApiKey,
   revokeUserApiKey,
@@ -149,4 +157,40 @@ test("sliding window rate limiter enforces caps cleanly", () => {
   const blocked = checkRateLimit(key, 2, 60_000);
   assert.equal(blocked.ok, false);
   assert.equal(blocked.remaining, 0);
+});
+
+test("Creem HMAC-SHA256 webhook signature verifies valid payloads and rejects tampered ones", () => {
+  const secret = "whsec_creem_test_secret";
+  const body = JSON.stringify({ eventType: "checkout.completed", object: { id: "chk_1" } });
+  const validSig = crypto.createHmac("sha256", secret).update(body).digest("hex");
+
+  assert.equal(verifyCreemSignature(body, validSig, secret), true);
+  assert.equal(verifyCreemSignature(body + "x", validSig, secret), false);
+  assert.equal(verifyCreemSignature(body, "deadbeef", secret), false);
+});
+
+test("transactional HTML email templates render escaped brand markup", () => {
+  const welcome = renderWelcomeEmail({ locale: "zh", appUrl: "https://example.com" });
+  assert.ok(welcome.html.includes("https://example.com/app"));
+
+  const receipt = renderPaymentReceiptEmail({
+    sku: "yearly",
+    amountFormatted: "$59",
+    creditsGranted: 15000,
+    appUrl: "https://example.com",
+  });
+  assert.ok(receipt.html.includes("$59"));
+  assert.ok(receipt.html.includes("15,000"));
+
+  const low = renderLowCreditsEmail({ remainingCredits: 3, appUrl: "https://example.com" });
+  assert.ok(low.html.includes("3"));
+});
+
+test("file-based Markdown blog loads starter posts and extracts TOC headings", () => {
+  const posts = getAllBlogPosts();
+  assert.ok(posts.length >= 2);
+
+  const post = getBlogPostBySlug(posts[0].slug);
+  assert.ok(post !== null);
+  assert.ok(post.headings.length >= 2);
 });

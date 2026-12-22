@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getSku, siteConfig } from "@/config/site";
+import { createCreemCheckoutSession, isCreemConfigured } from "@/lib/billing/creem";
 import { buildCheckoutLineItem, getStripeClient } from "@/lib/billing/stripe";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -48,6 +49,60 @@ export async function POST(request: Request) {
     );
   }
 
+  const appUrl = getAppUrl();
+  const successUrl = `${appUrl}/dashboard?checkout=success&sku=${sku.id}`;
+
+  // Route to Creem MoR when configured as active provider
+  if (siteConfig.billing.provider === "creem") {
+    if (!isCreemConfigured()) {
+      return NextResponse.json(
+        {
+          error: "Creem is not configured yet. Add CREEM_API_KEY in .env.local.",
+          demoMode: true,
+        },
+        { status: 503 }
+      );
+    }
+
+    const admin = createAdminSupabaseClient();
+    let orderId: string | undefined;
+    if (admin) {
+      const { data: order } = await admin
+        .from("orders")
+        .insert({
+          user_id: user.id,
+          sku: sku.id,
+          amount_cents: sku.priceCents,
+          currency: sku.currency,
+          status: "pending",
+        })
+        .select("id")
+        .single();
+      orderId = order?.id;
+    }
+
+    const creem = await createCreemCheckoutSession({
+      sku,
+      orderId,
+      userId: user.id,
+      email: user.email ?? undefined,
+      successUrl,
+    });
+
+    if (admin && orderId) {
+      await admin
+        .from("orders")
+        .update({ stripe_session_id: creem.checkoutId })
+        .eq("id", orderId);
+    }
+
+    return NextResponse.json({
+      checkoutUrl: creem.checkoutUrl,
+      sessionId: creem.checkoutId,
+      provider: "creem",
+    });
+  }
+
   const stripe = getStripeClient();
   if (!stripe) {
     return NextResponse.json(
@@ -85,14 +140,13 @@ export async function POST(request: Request) {
     orderId = order?.id;
   }
 
-  const appUrl = getAppUrl();
   const session = await stripe.checkout.sessions.create({
     mode: sku.mode,
     customer: stripeCustomerId,
     customer_email: stripeCustomerId ? undefined : user.email ?? undefined,
     line_items: [buildCheckoutLineItem(sku)],
     allow_promotion_codes: siteConfig.billing.allowPromotionCodes,
-    success_url: `${appUrl}/dashboard?checkout=success&sku=${sku.id}`,
+    success_url: successUrl,
     cancel_url: `${appUrl}/pricing?checkout=canceled`,
     metadata: {
       orderId: orderId ?? "",

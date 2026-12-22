@@ -1,7 +1,10 @@
 import Stripe from "stripe";
 import { getSku, siteConfig, type SkuDefinition } from "@/config/site";
 import { grantUserCredits } from "@/lib/credits/ledger";
+import { sendTransactionalEmail } from "@/lib/email/send";
+import { renderPaymentReceiptEmail } from "@/lib/email/templates";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
+import { formatUsd, getAppUrl } from "@/lib/utils";
 
 let stripeClient: Stripe | null = null;
 
@@ -146,6 +149,29 @@ export async function fulfillPaidOrder(params: {
       `purchase_${sku.id}`,
       params.orderId || params.stripeSessionId
     );
+  }
+
+  // Send transactional HTML payment receipt (non-blocking)
+  const { data: buyer } = await admin
+    .from("profiles")
+    .select("email, locale")
+    .eq("id", params.userId)
+    .maybeSingle();
+
+  if (buyer?.email) {
+    const receipt = renderPaymentReceiptEmail({
+      sku: sku.id,
+      amountFormatted: formatUsd(sku.priceCents),
+      creditsGranted: sku.creditsGranted,
+      appUrl: getAppUrl(),
+      locale: buyer.locale === "zh" ? "zh" : "en",
+    });
+    await sendTransactionalEmail({
+      to: buyer.email,
+      subject: receipt.subject,
+      html: receipt.html,
+      text: receipt.text,
+    });
   }
 
   return { fulfilled: true, reason: "ok" };

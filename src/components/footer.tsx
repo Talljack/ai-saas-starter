@@ -60,6 +60,13 @@ export function Footer() {
                   {dict.nav.faq}
                 </Link>
               </li>
+              {siteConfig.features.blog && (
+                <li>
+                  <Link href="/blog" className="hover:text-[var(--text-primary)] transition-colors">
+                    {locale === "zh" ? "技术博客" : "Blog"}
+                  </Link>
+                </li>
+              )}
               {siteConfig.features.changelog && (
                 <li>
                   <Link href="/changelog" className="hover:text-[var(--text-primary)] transition-colors">
