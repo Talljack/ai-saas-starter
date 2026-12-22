@@ -145,7 +145,7 @@ export async function GET() {
 
   const totalRevenueCents = (paidOrders ?? []).reduce(
     (sum, row) => sum + (row.amount_cents ?? 0),
-    0
+    0,
   );
 
   return NextResponse.json({
@@ -217,7 +217,7 @@ export async function POST(request: Request) {
     parsed.data.userId,
     parsed.data.amount,
     parsed.data.reason,
-    access.email
+    access.email,
   );
 
   return NextResponse.json({ ok: true, newBalance });

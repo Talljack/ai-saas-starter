@@ -18,7 +18,8 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import React, { Suspense, useEffect, useState } from "react";
+import type React from "react";
+import { Suspense, useEffect, useState } from "react";
 import { siteConfig } from "@/config/site";
 import { openAuthModal } from "@/lib/auth/events";
 import { useAuth } from "@/lib/auth/provider";
@@ -226,8 +227,7 @@ function DashboardContent() {
   const displayEmail = user?.email || siteConfig.brand.supportEmail;
   const displayName = user?.fullName || (isZh ? "本地演示账号" : "Demo Workspace");
   const displayPlan = user?.plan ?? plan;
-  const creditCap =
-    displayPlan === "lifetime" ? 50000 : displayPlan === "pro" ? 1000 : 50;
+  const creditCap = displayPlan === "lifetime" ? 50000 : displayPlan === "pro" ? 1000 : 50;
   const creditPercent = Math.min(100, Math.max(4, Math.round((balance / creditCap) * 100)));
 
   return (
@@ -248,9 +248,7 @@ function DashboardContent() {
                 {displayPlan}
               </span>
             </div>
-            <p className="mt-0.5 text-sm text-[var(--text-secondary)] truncate">
-              {displayEmail}
-            </p>
+            <p className="mt-0.5 text-sm text-[var(--text-secondary)] truncate">{displayEmail}</p>
           </div>
         </div>
 
@@ -340,7 +338,7 @@ function DashboardContent() {
                   "flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium whitespace-nowrap shrink-0 transition-colors duration-150 lg:w-full",
                   active
                     ? "bg-[var(--bg-subtle)] text-[var(--text-primary)] border border-[var(--border-strong)]"
-                    : "text-[var(--text-secondary)] border border-transparent hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
+                    : "text-[var(--text-secondary)] border border-transparent hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]",
                 )}
               >
                 <Icon className="h-4 w-4 shrink-0" />
@@ -440,14 +438,21 @@ function DashboardContent() {
                       <tr className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)]/60 text-xs text-[var(--text-secondary)]">
                         <th className="px-5 py-2.5 font-medium">{dict.dashboard.colDate}</th>
                         <th className="px-5 py-2.5 font-medium">{dict.dashboard.colReason}</th>
-                        <th className="px-5 py-2.5 text-right font-medium">{dict.dashboard.colDelta}</th>
-                        <th className="px-5 py-2.5 text-right font-medium">{dict.dashboard.colBalance}</th>
+                        <th className="px-5 py-2.5 text-right font-medium">
+                          {dict.dashboard.colDelta}
+                        </th>
+                        <th className="px-5 py-2.5 text-right font-medium">
+                          {dict.dashboard.colBalance}
+                        </th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[var(--border-hairline)]">
                       {ledger.length === 0 ? (
                         <tr>
-                          <td colSpan={4} className="px-5 py-8 text-center text-sm text-[var(--text-secondary)]">
+                          <td
+                            colSpan={4}
+                            className="px-5 py-8 text-center text-sm text-[var(--text-secondary)]"
+                          >
                             {dict.dashboard.ledgerEmpty}
                           </td>
                         </tr>
@@ -500,7 +505,9 @@ function DashboardContent() {
                     required
                     value={newKeyName}
                     onChange={(e) => setNewKeyName(e.target.value)}
-                    placeholder={isZh ? "密钥备注（如 Production CLI）" : "Key label (e.g. Production CLI)"}
+                    placeholder={
+                      isZh ? "密钥备注（如 Production CLI）" : "Key label (e.g. Production CLI)"
+                    }
                     className="h-10 flex-1 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 text-sm text-[var(--text-primary)] focus:border-[var(--text-primary)] focus:outline-none"
                   />
                   <button
@@ -515,7 +522,9 @@ function DashboardContent() {
                 {freshPlaintextKey && (
                   <div className="mt-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-xs">
                     <p className="font-semibold text-emerald-700 dark:text-emerald-300">
-                      {isZh ? "仅展示一次，请立即复制保存：" : "Shown once. Copy and store securely:"}
+                      {isZh
+                        ? "仅展示一次，请立即复制保存："
+                        : "Shown once. Copy and store securely:"}
                     </p>
                     <div className="mt-2 flex items-center justify-between gap-2">
                       <code className="overflow-x-auto font-mono text-[var(--text-primary)]">
@@ -548,9 +557,14 @@ function DashboardContent() {
                     </p>
                   ) : (
                     apiKeys.map((k) => (
-                      <div key={k.id} className="flex items-center justify-between gap-3 py-3.5 text-sm">
+                      <div
+                        key={k.id}
+                        className="flex items-center justify-between gap-3 py-3.5 text-sm"
+                      >
                         <div className="min-w-0">
-                          <p className="font-medium text-[var(--text-primary)] truncate">{k.name}</p>
+                          <p className="font-medium text-[var(--text-primary)] truncate">
+                            {k.name}
+                          </p>
                           <p className="font-mono text-xs text-[var(--text-secondary)]">
                             {k.keyPrefix}••••
                           </p>
@@ -627,9 +641,14 @@ function DashboardContent() {
                   </p>
                 ) : (
                   files.map((f) => (
-                    <div key={f.id} className="flex items-center justify-between gap-3 py-3 text-sm">
+                    <div
+                      key={f.id}
+                      className="flex items-center justify-between gap-3 py-3 text-sm"
+                    >
                       <div className="min-w-0">
-                        <p className="font-medium text-[var(--text-primary)] truncate">{f.fileName}</p>
+                        <p className="font-medium text-[var(--text-primary)] truncate">
+                          {f.fileName}
+                        </p>
                         <p className="text-xs text-[var(--text-secondary)]">
                           {Math.max(1, Math.round(f.sizeBytes / 1024))} KB ·{" "}
                           {formatDateTime(f.createdAt, locale)}

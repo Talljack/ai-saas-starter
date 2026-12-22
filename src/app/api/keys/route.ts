@@ -2,11 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { siteConfig } from "@/config/site";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
-import {
-  createUserApiKey,
-  listUserApiKeys,
-  revokeUserApiKey,
-} from "@/lib/supabase/api-keys";
+import { createUserApiKey, listUserApiKeys, revokeUserApiKey } from "@/lib/supabase/api-keys";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 
@@ -76,7 +72,7 @@ export async function POST(request: Request) {
       {
         error: "Free plan is limited to 1 active API key. Upgrade to Pro for unlimited keys.",
       },
-      { status: 403 }
+      { status: 403 },
     );
   }
 
@@ -86,7 +82,7 @@ export async function POST(request: Request) {
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Failed to create key." },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

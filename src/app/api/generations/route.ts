@@ -56,11 +56,7 @@ export async function DELETE(request: Request) {
     return NextResponse.json({ deleted: true });
   }
 
-  await admin
-    .from("ai_generations")
-    .delete()
-    .eq("id", id)
-    .eq("user_id", user.id);
+  await admin.from("ai_generations").delete().eq("id", id).eq("user_id", user.id);
 
   return NextResponse.json({ deleted: true });
 }

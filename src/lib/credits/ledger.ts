@@ -1,4 +1,4 @@
-import { siteConfig, type PlanId } from "../../config/site.ts";
+import { type PlanId, siteConfig } from "../../config/site.ts";
 import { createAdminSupabaseClient } from "../supabase/admin.ts";
 
 export interface LedgerEntry {
@@ -103,7 +103,7 @@ export async function consumeUserCredits(
   userId: string,
   cost: number,
   reason = "ai_generation",
-  referenceId?: string
+  referenceId?: string,
 ): Promise<ConsumeResult> {
   const admin = createAdminSupabaseClient();
   if (admin && userId !== "demo-user") {
@@ -138,9 +138,7 @@ export async function consumeUserCredits(
 
   const account = getOrCreateMemoryAccount(userId);
   const dailyLimit =
-    account.plan === "free"
-      ? siteConfig.quotas.freeDailyLimit
-      : siteConfig.quotas.proDailyLimit;
+    account.plan === "free" ? siteConfig.quotas.freeDailyLimit : siteConfig.quotas.proDailyLimit;
 
   if (account.dailyCount >= dailyLimit) {
     return {
@@ -176,7 +174,7 @@ export async function refundUserCredits(
   userId: string,
   amount: number,
   reason = "ai_error_refund",
-  referenceId?: string
+  referenceId?: string,
 ): Promise<number> {
   if (amount <= 0) return 0;
 
@@ -209,7 +207,7 @@ export async function grantUserCredits(
   userId: string,
   amount: number,
   reason: string,
-  referenceId?: string
+  referenceId?: string,
 ): Promise<number> {
   return refundUserCredits(userId, amount, reason, referenceId);
 }
@@ -222,11 +220,7 @@ export async function getUserLedgerSnapshot(userId: string): Promise<{
   const admin = createAdminSupabaseClient();
   if (admin && userId !== "demo-user") {
     const [{ data: profile }, { data: rows }] = await Promise.all([
-      admin
-        .from("profiles")
-        .select("plan, credit_balance")
-        .eq("id", userId)
-        .maybeSingle(),
+      admin.from("profiles").select("plan, credit_balance").eq("id", userId).maybeSingle(),
       admin
         .from("credit_ledger")
         .select("id, delta, balance_after, reason, reference_id, created_at")

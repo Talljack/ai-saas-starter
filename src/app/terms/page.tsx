@@ -19,9 +19,7 @@ export default function TermsPage() {
 
       <div className="mt-8 space-y-6 text-base leading-relaxed text-[var(--text-secondary)]">
         <section className="space-y-2">
-          <h2 className="text-lg font-semibold text-[var(--text-primary)]">
-            1. Service usage
-          </h2>
+          <h2 className="text-lg font-semibold text-[var(--text-primary)]">1. Service usage</h2>
           <p>
             You may use {siteConfig.brand.name} for lawful personal and commercial projects. You are
             responsible for the inputs you submit and for complying with applicable laws and AI
@@ -51,9 +49,7 @@ export default function TermsPage() {
         </section>
 
         <section className="space-y-2">
-          <h2 className="text-lg font-semibold text-[var(--text-primary)]">
-            4. Contact
-          </h2>
+          <h2 className="text-lg font-semibold text-[var(--text-primary)]">4. Contact</h2>
           <p>
             Support inquiries:{" "}
             <a

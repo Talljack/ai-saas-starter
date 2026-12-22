@@ -1,10 +1,6 @@
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
-import {
-  fulfillPaidOrder,
-  fulfillRenewalInvoice,
-  getStripeClient,
-} from "@/lib/billing/stripe";
+import { fulfillPaidOrder, fulfillRenewalInvoice, getStripeClient } from "@/lib/billing/stripe";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 
 export async function POST(request: Request) {
@@ -14,16 +10,13 @@ export async function POST(request: Request) {
   if (!stripe || !webhookSecret) {
     return NextResponse.json(
       { error: "Stripe webhook secret is not configured." },
-      { status: 503 }
+      { status: 503 },
     );
   }
 
   const signature = request.headers.get("stripe-signature");
   if (!signature) {
-    return NextResponse.json(
-      { error: "Missing stripe-signature header." },
-      { status: 400 }
-    );
+    return NextResponse.json({ error: "Missing stripe-signature header." }, { status: 400 });
   }
 
   const rawBody = await request.text();
@@ -31,8 +24,7 @@ export async function POST(request: Request) {
   try {
     event = stripe.webhooks.constructEvent(rawBody, signature, webhookSecret);
   } catch (err) {
-    const message =
-      err instanceof Error ? err.message : "Invalid webhook signature.";
+    const message = err instanceof Error ? err.message : "Invalid webhook signature.";
     return NextResponse.json({ error: message }, { status: 400 });
   }
 
@@ -43,10 +35,7 @@ export async function POST(request: Request) {
     case "checkout.session.async_payment_succeeded": {
       const session = event.data.object as Stripe.Checkout.Session;
       // Only fulfill once funds have actually settled
-      if (
-        event.type === "checkout.session.completed" &&
-        session.payment_status !== "paid"
-      ) {
+      if (event.type === "checkout.session.completed" && session.payment_status !== "paid") {
         break;
       }
 
@@ -56,17 +45,15 @@ export async function POST(request: Request) {
         skuId: session.metadata?.sku || undefined,
         stripeSessionId: session.id,
         stripeCustomerId:
-          typeof session.customer === "string"
-            ? session.customer
-            : session.customer?.id ?? null,
+          typeof session.customer === "string" ? session.customer : (session.customer?.id ?? null),
         stripeSubscriptionId:
           typeof session.subscription === "string"
             ? session.subscription
-            : session.subscription?.id ?? null,
+            : (session.subscription?.id ?? null),
         stripePaymentIntentId:
           typeof session.payment_intent === "string"
             ? session.payment_intent
-            : session.payment_intent?.id ?? null,
+            : (session.payment_intent?.id ?? null),
       });
       break;
     }
@@ -74,9 +61,7 @@ export async function POST(request: Request) {
     case "invoice.payment_succeeded": {
       const invoice = event.data.object as Stripe.Invoice;
       const customerId =
-        typeof invoice.customer === "string"
-          ? invoice.customer
-          : invoice.customer?.id;
+        typeof invoice.customer === "string" ? invoice.customer : invoice.customer?.id;
       if (admin && customerId) {
         await admin
           .from("profiles")
@@ -110,9 +95,7 @@ export async function POST(request: Request) {
     case "invoice.payment_failed": {
       const invoice = event.data.object as Stripe.Invoice;
       const customerId =
-        typeof invoice.customer === "string"
-          ? invoice.customer
-          : invoice.customer?.id;
+        typeof invoice.customer === "string" ? invoice.customer : invoice.customer?.id;
       if (admin && customerId) {
         await admin
           .from("profiles")
@@ -132,8 +115,7 @@ export async function POST(request: Request) {
           ? subscription.customer
           : subscription.customer?.id;
       if (admin && customerId) {
-        const isActive =
-          subscription.status === "active" || subscription.status === "trialing";
+        const isActive = subscription.status === "active" || subscription.status === "trialing";
         await admin
           .from("profiles")
           .update({

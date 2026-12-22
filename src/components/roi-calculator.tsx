@@ -17,8 +17,7 @@ export function RoiCalculator() {
   const estimatedLlmCost = Math.round(paidUsers * runsPerUser * 0.0025);
   const stripeFees = Math.round(monthlyRevenue * 0.029 + paidUsers * 0.3);
   const netProfit = Math.max(0, monthlyRevenue - estimatedLlmCost - stripeFees);
-  const marginPct =
-    monthlyRevenue > 0 ? Math.round((netProfit / monthlyRevenue) * 100) : 0;
+  const marginPct = monthlyRevenue > 0 ? Math.round((netProfit / monthlyRevenue) * 100) : 0;
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
@@ -117,9 +116,7 @@ export function RoiCalculator() {
               <p className="text-xs text-[var(--text-secondary)]">
                 {isZh ? "预估毛利率" : "Gross Margin"}
               </p>
-              <p className="mt-2 text-xl font-bold tabular-nums text-emerald-500">
-                {marginPct}%
-              </p>
+              <p className="mt-2 text-xl font-bold tabular-nums text-emerald-500">{marginPct}%</p>
             </div>
 
             {siteConfig.billing.enabled && (

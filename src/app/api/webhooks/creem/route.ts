@@ -22,20 +22,14 @@ interface CreemWebhookPayload {
 export async function POST(request: Request) {
   const secret = process.env.CREEM_WEBHOOK_SECRET?.trim();
   if (!secret) {
-    return NextResponse.json(
-      { error: "CREEM_WEBHOOK_SECRET is not configured." },
-      { status: 503 }
-    );
+    return NextResponse.json({ error: "CREEM_WEBHOOK_SECRET is not configured." }, { status: 503 });
   }
 
   const signature = request.headers.get("creem-signature") || "";
   const rawBody = await request.text();
 
   if (!verifyCreemSignature(rawBody, signature, secret)) {
-    return NextResponse.json(
-      { error: "Invalid creem-signature header." },
-      { status: 400 }
-    );
+    return NextResponse.json({ error: "Invalid creem-signature header." }, { status: 400 });
   }
 
   let payload: CreemWebhookPayload;
@@ -47,12 +41,9 @@ export async function POST(request: Request) {
 
   const eventType = payload.eventType || "";
   const obj = payload.object ?? {};
-  const customerId =
-    typeof obj.customer === "string" ? obj.customer : obj.customer?.id ?? null;
+  const customerId = typeof obj.customer === "string" ? obj.customer : (obj.customer?.id ?? null);
   const subscriptionId =
-    typeof obj.subscription === "string"
-      ? obj.subscription
-      : obj.subscription?.id ?? null;
+    typeof obj.subscription === "string" ? obj.subscription : (obj.subscription?.id ?? null);
 
   const admin = createAdminSupabaseClient();
 
@@ -72,9 +63,7 @@ export async function POST(request: Request) {
     case "subscription.paid": {
       if (customerId && obj.id) {
         const period =
-          typeof obj.subscription === "object"
-            ? obj.subscription?.billing_period
-            : undefined;
+          typeof obj.subscription === "object" ? obj.subscription?.billing_period : undefined;
         await fulfillRenewalInvoice({
           invoiceId: `creem_sub_${obj.id}`,
           stripeCustomerId: customerId,

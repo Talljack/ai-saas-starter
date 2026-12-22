@@ -1,4 +1,5 @@
 ---
+
 title: "Designing Atomic Credit Ledgers in Supabase Postgres"
 description: "Why read-then-write credit checks fail under concurrency, and how to enforce zero-overdraft AI metering with a single SQL RPC and RLS."
 date: "2026-12-22"

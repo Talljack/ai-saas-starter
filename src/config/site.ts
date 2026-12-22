@@ -104,9 +104,7 @@ export const siteConfig = {
     plausibleDomain: process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN || "",
     gaMeasurementId: process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "",
     umamiWebsiteId: process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID || "",
-    umamiScriptUrl:
-      process.env.NEXT_PUBLIC_UMAMI_SCRIPT_URL ||
-      "https://cloud.umami.is/script.js",
+    umamiScriptUrl: process.env.NEXT_PUBLIC_UMAMI_SCRIPT_URL || "https://cloud.umami.is/script.js",
     clarityProjectId: process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID || "",
   },
 
@@ -321,7 +319,5 @@ export function getSku(sku: string): SkuDefinition | null {
 }
 
 export function getPreset(presetId: string): AiPreset {
-  return (
-    siteConfig.presets.find((p) => p.id === presetId) ?? siteConfig.presets[0]
-  );
+  return siteConfig.presets.find((p) => p.id === presetId) ?? siteConfig.presets[0];
 }

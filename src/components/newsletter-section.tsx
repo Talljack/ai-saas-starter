@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import type React from "react";
+import { useState } from "react";
 import { useI18n } from "@/lib/i18n/provider";
 import { trackEvent } from "@/lib/monitoring/analytics";
 
@@ -53,15 +54,10 @@ export function NewsletterSection() {
             <h2 className="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
               {dict.newsletter.heading}
             </h2>
-            <p className="text-base text-[var(--text-secondary)]">
-              {dict.newsletter.subtitle}
-            </p>
+            <p className="text-base text-[var(--text-secondary)]">{dict.newsletter.subtitle}</p>
           </div>
 
-          <form
-            onSubmit={handleSubmit}
-            className="flex flex-col gap-3 sm:flex-row lg:col-span-5"
-          >
+          <form onSubmit={handleSubmit} className="flex flex-col gap-3 sm:flex-row lg:col-span-5">
             <input
               type="email"
               required

@@ -14,7 +14,7 @@ export function createAdminSupabaseClient(): SupabaseClient | null {
           autoRefreshToken: false,
           persistSession: false,
         },
-      }
+      },
     );
   }
   return adminClient;

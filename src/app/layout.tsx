@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
-import React from "react";
+import type React from "react";
 import { AnalyticsScripts } from "@/components/analytics-scripts";
 import { Footer } from "@/components/footer";
 import { Navbar } from "@/components/navbar";
@@ -84,25 +84,15 @@ export default async function RootLayout({
   ];
 
   return (
-    <html
-      lang={initialLocale === "zh" ? "zh-CN" : "en"}
-      suppressHydrationWarning
-    >
+    <html lang={initialLocale === "zh" ? "zh-CN" : "en"} suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
           href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
           rel="stylesheet"
         />
-        <script
-          suppressHydrationWarning
-          dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }}
-        />
+        <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className="min-h-dvh flex flex-col overflow-x-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]">
         <script

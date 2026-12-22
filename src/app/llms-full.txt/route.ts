@@ -36,7 +36,7 @@ export function GET() {
           `Published: ${full.date}`,
           ``,
           full.content,
-          ``
+          ``,
         );
       }
     }

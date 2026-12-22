@@ -37,7 +37,7 @@ export async function GET() {
   if (!admin) {
     return NextResponse.json(
       { error: "Export requires Supabase Admin configuration." },
-      { status: 503 }
+      { status: 503 },
     );
   }
 

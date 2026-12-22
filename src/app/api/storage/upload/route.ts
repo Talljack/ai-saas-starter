@@ -84,17 +84,14 @@ export async function POST(request: Request) {
   }
 
   if (file.size > MAX_BYTES) {
-    return NextResponse.json(
-      { error: "File exceeds 5 MB limit." },
-      { status: 400 }
-    );
+    return NextResponse.json({ error: "File exceeds 5 MB limit." }, { status: 400 });
   }
 
   // Strictly reject empty or disallowed MIME types
   if (!file.type || !ALLOWED_TYPES.has(file.type)) {
     return NextResponse.json(
       { error: "Unsupported file type. Allowed: PNG, JPG, WebP, PDF, TXT, MD." },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
@@ -104,10 +101,7 @@ export async function POST(request: Request) {
   if (admin && user) {
     const [{ data: profile }, { count: existingCount }] = await Promise.all([
       admin.from("profiles").select("plan").eq("id", user.id).maybeSingle(),
-      admin
-        .from("user_files")
-        .select("*", { count: "exact", head: true })
-        .eq("user_id", user.id),
+      admin.from("user_files").select("*", { count: "exact", head: true }).eq("user_id", user.id),
     ]);
     const maxFiles = profile?.plan === "free" ? 5 : 100;
     if ((existingCount ?? 0) >= maxFiles) {
@@ -115,17 +109,15 @@ export async function POST(request: Request) {
         {
           error: `File limit reached (${maxFiles} files on your current plan). Upgrade to Pro for up to 100 files.`,
         },
-        { status: 403 }
+        { status: 403 },
       );
     }
     const storagePath = `${user.id}/${Date.now()}-${safeName}`;
     const buffer = Buffer.from(await file.arrayBuffer());
-    const { error: uploadError } = await admin.storage
-      .from("uploads")
-      .upload(storagePath, buffer, {
-        contentType: file.type || "application/octet-stream",
-        upsert: false,
-      });
+    const { error: uploadError } = await admin.storage.from("uploads").upload(storagePath, buffer, {
+      contentType: file.type || "application/octet-stream",
+      upsert: false,
+    });
 
     if (uploadError) {
       return NextResponse.json({ error: uploadError.message }, { status: 500 });
@@ -157,7 +149,7 @@ export async function POST(request: Request) {
             }
           : null,
       },
-      { status: 201 }
+      { status: 201 },
     );
   }
 

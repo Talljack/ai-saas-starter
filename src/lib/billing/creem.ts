@@ -12,9 +12,7 @@ export function isCreemConfigured(): boolean {
 
 export function getCreemApiBase(): string {
   const key = process.env.CREEM_API_KEY?.trim() || "";
-  return key.startsWith("creem_test_")
-    ? "https://test-api.creem.io/v1"
-    : "https://api.creem.io/v1";
+  return key.startsWith("creem_test_") ? "https://test-api.creem.io/v1" : "https://api.creem.io/v1";
 }
 
 export function getCreemProductId(skuId: SkuDefinition["id"]): string | null {
@@ -30,16 +28,9 @@ export function getCreemProductId(skuId: SkuDefinition["id"]): string | null {
 /**
  * Verifies Creem webhook HMAC-SHA256 signature using constant-time comparison.
  */
-export function verifyCreemSignature(
-  rawBody: string,
-  signature: string,
-  secret: string
-): boolean {
+export function verifyCreemSignature(rawBody: string, signature: string, secret: string): boolean {
   if (!signature || !secret) return false;
-  const expected = crypto
-    .createHmac("sha256", secret)
-    .update(rawBody)
-    .digest("hex");
+  const expected = crypto.createHmac("sha256", secret).update(rawBody).digest("hex");
 
   const sigBuf = Buffer.from(signature.trim().toLowerCase(), "utf8");
   const expBuf = Buffer.from(expected.toLowerCase(), "utf8");
@@ -61,9 +52,7 @@ export async function createCreemCheckoutSession(params: {
 
   const productId = getCreemProductId(params.sku.id);
   if (!productId) {
-    throw new Error(
-      `Missing Creem product ID env var for SKU "${params.sku.id}".`
-    );
+    throw new Error(`Missing Creem product ID env var for SKU "${params.sku.id}".`);
   }
 
   const res = await fetch(`${getCreemApiBase()}/checkouts`, {

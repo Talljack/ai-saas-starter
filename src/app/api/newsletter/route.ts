@@ -24,7 +24,7 @@ export async function POST(request: Request) {
   if (!limit.ok) {
     return NextResponse.json(
       { error: "Too many requests. Please try again shortly." },
-      { status: 429 }
+      { status: 429 },
     );
   }
 
@@ -37,10 +37,7 @@ export async function POST(request: Request) {
 
   const parsed = subscribeSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json(
-      { error: "Please provide a valid email address." },
-      { status: 400 }
-    );
+    return NextResponse.json({ error: "Please provide a valid email address." }, { status: 400 });
   }
 
   const { email, locale, source } = parsed.data;

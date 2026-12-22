@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import React from "react";
+import type React from "react";
 import { AuthProvider } from "@/lib/auth/provider";
 import type { Locale } from "@/lib/i18n";
 import { I18nProvider } from "@/lib/i18n/provider";

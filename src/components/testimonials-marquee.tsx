@@ -19,8 +19,7 @@ const ROW_ONE: Testimonial[] = [
     initials: "LC",
     quoteEn:
       "Replaced three weeks of auth, credit ledger, and Stripe webhook boilerplate. We shipped paid Pro plans in 48 hours.",
-    quoteZh:
-      "直接省掉三周的鉴权、积分账本和 Stripe 回调开发，48 小时就上线了正式付费版。",
+    quoteZh: "直接省掉三周的鉴权、积分账本和 Stripe 回调开发，48 小时就上线了正式付费版。",
     metric: "Shipped in 48h",
   },
   {
@@ -29,8 +28,7 @@ const ROW_ONE: Testimonial[] = [
     initials: "ER",
     quoteEn:
       "The automatic credit refund on upstream LLM timeouts and Lifetime buyer protection saved us from painful support tickets.",
-    quoteZh:
-      "模型超时自动退积分加上终身会员防降级保护，彻底帮我们消除了最头疼的账单客诉。",
+    quoteZh: "模型超时自动退积分加上终身会员防降级保护，彻底帮我们消除了最头疼的账单客诉。",
     metric: "0 billing tickets",
   },
   {
@@ -49,8 +47,7 @@ const ROW_ONE: Testimonial[] = [
     initials: "MP",
     quoteEn:
       "Bilingual zh/en switching with automated key-parity tests let us launch simultaneously on Product Hunt and V2EX.",
-    quoteZh:
-      "自带中英双语字典和键位对齐单测，让我们同一天同步发了 Product Hunt 和 V2EX。",
+    quoteZh: "自带中英双语字典和键位对齐单测，让我们同一天同步发了 Product Hunt 和 V2EX。",
     metric: "2x launch reach",
   },
 ];
@@ -62,8 +59,7 @@ const ROW_TWO: Testimonial[] = [
     initials: "DW",
     quoteEn:
       "Zero-config Demo Streaming mode is genius. Every new engineer runs pnpm dev and tests the whole SaaS locally in 10 seconds.",
-    quoteZh:
-      "零配置演示流模式太顺手了，新成员拉下代码 pnpm dev 十秒就能体验全链路。",
+    quoteZh: "零配置演示流模式太顺手了，新成员拉下代码 pnpm dev 十秒就能体验全链路。",
     metric: "10s local setup",
   },
   {
@@ -72,8 +68,7 @@ const ROW_TWO: Testimonial[] = [
     initials: "SA",
     quoteEn:
       "Supabase Realtime credit sync feels magical. As soon as Stripe Checkout completes, the navbar balance updates live.",
-    quoteZh:
-      "Supabase Realtime 积分同步体验非常丝滑，Stripe 付完款顶部余额立刻实时跳动。",
+    quoteZh: "Supabase Realtime 积分同步体验非常丝滑，Stripe 付完款顶部余额立刻实时跳动。",
     metric: "Live Realtime",
   },
   {
@@ -82,8 +77,7 @@ const ROW_TWO: Testimonial[] = [
     initials: "ML",
     quoteEn:
       "The built-in Admin Console and one-command bootstrap CLI let me spin up two micro-SaaS products from the exact same base.",
-    quoteZh:
-      "内置 Admin 后台和一键 bootstrap 换皮脚本，我已经基于同一套底座连发了两个微 SaaS。",
+    quoteZh: "内置 Admin 后台和一键 bootstrap 换皮脚本，我已经基于同一套底座连发了两个微 SaaS。",
     metric: "2 SaaS shipped",
   },
   {
@@ -92,8 +86,7 @@ const ROW_TWO: Testimonial[] = [
     initials: "CP",
     quoteEn:
       "Cleanest 390px mobile layout and dark-mode contrast I have seen in any Next.js starter. Zero horizontal scroll anywhere.",
-    quoteZh:
-      "见过最干净的 390px 移动端适配和暗色对比度，所有表格和弹窗在手机上都丝毫不乱。",
+    quoteZh: "见过最干净的 390px 移动端适配和暗色对比度，所有表格和弹窗在手机上都丝毫不乱。",
     metric: "390px verified",
   },
 ];
@@ -107,12 +100,8 @@ function Card({ item, isZh }: { item: Testimonial; isZh: boolean }) {
             {item.initials}
           </div>
           <div className="min-w-0">
-            <p className="text-sm font-bold text-[var(--text-primary)] truncate">
-              {item.name}
-            </p>
-            <p className="text-xs text-[var(--text-secondary)] truncate">
-              {item.role}
-            </p>
+            <p className="text-sm font-bold text-[var(--text-primary)] truncate">{item.name}</p>
+            <p className="text-xs text-[var(--text-secondary)] truncate">{item.role}</p>
           </div>
         </div>
         <span className="font-mono text-xs font-semibold text-[var(--text-secondary)] whitespace-nowrap shrink-0">

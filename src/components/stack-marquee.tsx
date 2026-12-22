@@ -31,10 +31,7 @@ export function StackMarquee() {
                 <span className="text-sm font-semibold tracking-tight text-[var(--text-secondary)]">
                   {item}
                 </span>
-                <span
-                  aria-hidden="true"
-                  className="h-1 w-1 rounded-full bg-[var(--accent)]/60"
-                />
+                <span aria-hidden="true" className="h-1 w-1 rounded-full bg-[var(--accent)]/60" />
               </div>
             ))}
           </div>

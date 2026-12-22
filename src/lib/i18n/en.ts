@@ -123,7 +123,8 @@ export const en = {
       },
       pro: {
         name: "Pro",
-        description: "For builders and teams shipping daily with higher throughput and priority models.",
+        description:
+          "For builders and teams shipping daily with higher throughput and priority models.",
         cta: "Upgrade to Pro",
         features: [
           "1,000 monthly / 15,000 yearly credits",
@@ -146,7 +147,8 @@ export const en = {
     },
     topup: {
       title: "Need extra credits without a subscription?",
-      subtitle: "Add 500 one-time credits to any Free, Pro, or Lifetime account. Credits never expire.",
+      subtitle:
+        "Add 500 one-time credits to any Free, Pro, or Lifetime account. Credits never expire.",
       cta: "Buy 500 Credits ($5)",
     },
     trust: {
@@ -155,7 +157,8 @@ export const en = {
       export: "Export or delete your data anytime",
     },
     checkoutError: "Unable to start checkout right now.",
-    demoCheckoutNotice: "Stripe is in Demo Mode. Configure STRIPE_SECRET_KEY in .env.local for live Checkout.",
+    demoCheckoutNotice:
+      "Stripe is in Demo Mode. Configure STRIPE_SECRET_KEY in .env.local for live Checkout.",
   },
   faq: {
     heading: "Frequently asked questions",
@@ -180,7 +183,8 @@ export const en = {
   },
   newsletter: {
     heading: "Get release notes and AI SaaS architecture updates",
-    subtitle: "Practical notes on shipping, billing reliability, and cost control. Unsubscribe in one click.",
+    subtitle:
+      "Practical notes on shipping, billing reliability, and cost control. Unsubscribe in one click.",
     placeholder: "you@company.com",
     cta: "Subscribe",
     subscribing: "Subscribing...",

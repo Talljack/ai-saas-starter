@@ -61,7 +61,7 @@ export default function AdminPage() {
       setError(
         isZh
           ? "无管理员权限：请在 .env.local 中将你的邮箱加入 ADMIN_EMAILS 或将 profiles.role 设为 admin。"
-          : "Forbidden: add your email to ADMIN_EMAILS or set profiles.role = 'admin'."
+          : "Forbidden: add your email to ADMIN_EMAILS or set profiles.role = 'admin'.",
       );
       return;
     }
@@ -87,7 +87,7 @@ export default function AdminPage() {
       setGrantMsg(
         isZh
           ? `已赠送 100 积分（新余额：${json.newBalance}）`
-          : `Granted 100 credits (new balance: ${json.newBalance})`
+          : `Granted 100 credits (new balance: ${json.newBalance})`,
       );
       void loadOverview();
     }
@@ -184,7 +184,7 @@ export default function AdminPage() {
                     "rounded-lg px-4 py-2 text-sm font-medium whitespace-nowrap shrink-0 transition-colors duration-150",
                     tab === t.id
                       ? "bg-[var(--cta-bg)] text-[var(--cta-text)]"
-                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]",
                   )}
                 >
                   {t.label}
@@ -202,13 +202,18 @@ export default function AdminPage() {
                     <th className="px-4 py-3 font-medium">{isZh ? "方案" : "Plan"}</th>
                     <th className="px-4 py-3 font-medium">{isZh ? "订阅状态" : "Status"}</th>
                     <th className="px-4 py-3 font-medium">Stripe Sub ID</th>
-                    <th className="px-4 py-3 text-right font-medium">{isZh ? "更新时间" : "Updated"}</th>
+                    <th className="px-4 py-3 text-right font-medium">
+                      {isZh ? "更新时间" : "Updated"}
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--border-hairline)]">
                   {(data.subscriptions ?? []).length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="px-4 py-8 text-center text-[var(--text-secondary)]">
+                      <td
+                        colSpan={5}
+                        className="px-4 py-8 text-center text-[var(--text-secondary)]"
+                      >
                         {isZh ? "暂无付费订阅记录。" : "No active subscriptions yet."}
                       </td>
                     </tr>
@@ -272,7 +277,9 @@ export default function AdminPage() {
                   <tr>
                     <th className="px-4 py-3 font-medium">Email</th>
                     <th className="px-4 py-3 font-medium">{isZh ? "版本" : "Plan"}</th>
-                    <th className="px-4 py-3 text-right font-medium">{isZh ? "积分" : "Credits"}</th>
+                    <th className="px-4 py-3 text-right font-medium">
+                      {isZh ? "积分" : "Credits"}
+                    </th>
                     <th className="px-4 py-3 text-right font-medium">{isZh ? "操作" : "Action"}</th>
                   </tr>
                 </thead>
@@ -309,13 +316,18 @@ export default function AdminPage() {
                     <th className="px-4 py-3 font-medium">Email</th>
                     <th className="px-4 py-3 font-medium">{isZh ? "语言" : "Locale"}</th>
                     <th className="px-4 py-3 font-medium">{isZh ? "来源" : "Source"}</th>
-                    <th className="px-4 py-3 text-right font-medium">{isZh ? "订阅时间" : "Subscribed"}</th>
+                    <th className="px-4 py-3 text-right font-medium">
+                      {isZh ? "订阅时间" : "Subscribed"}
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--border-hairline)]">
                   {(data.newsletterSubscribers ?? []).length === 0 ? (
                     <tr>
-                      <td colSpan={4} className="px-4 py-8 text-center text-[var(--text-secondary)]">
+                      <td
+                        colSpan={4}
+                        className="px-4 py-8 text-center text-[var(--text-secondary)]"
+                      >
                         {isZh ? "暂无邮件订阅用户。" : "No newsletter subscribers yet."}
                       </td>
                     </tr>

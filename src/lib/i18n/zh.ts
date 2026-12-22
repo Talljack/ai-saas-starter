@@ -91,14 +91,11 @@ export const zh: Dictionary = {
   workflow: {
     heading: "三步从拉取模板到上线收款",
     step1Title: "一键初始化品牌配置",
-    step1Body:
-      "运行 bootstrap 脚本，一次性替换产品名、域名、客服邮箱与定价 SKU，全站同步生效。",
+    step1Body: "运行 bootstrap 脚本，一次性替换产品名、域名、客服邮箱与定价 SKU，全站同步生效。",
     step2Title: "接入 Supabase、Stripe 与任意模型 Key",
-    step2Body:
-      "在 Supabase SQL Editor 执行建表脚本，填入环境变量，通过健康检查接口确认状态。",
+    step2Body: "在 Supabase SQL Editor 执行建表脚本，填入环境变量，通过健康检查接口确认状态。",
     step3Title: "替换你的 AI 预设并部署到 Vercel",
-    step3Body:
-      "在 site.ts 中修改三个起始工作流提示词，运行 pnpm verify 通过后即可一键上线。",
+    step3Body: "在 site.ts 中修改三个起始工作流提示词，运行 pnpm verify 通过后即可一键上线。",
     copyCli: "复制命令",
   },
   pricing: {
@@ -157,7 +154,8 @@ export const zh: Dictionary = {
       export: "随时导出或彻底删除个人数据",
     },
     checkoutError: "暂时无法发起支付，请稍后再试。",
-    demoCheckoutNotice: "当前处于本地演示模式，请在 .env.local 配置 STRIPE_SECRET_KEY 以启用真实收款。",
+    demoCheckoutNotice:
+      "当前处于本地演示模式，请在 .env.local 配置 STRIPE_SECRET_KEY 以启用真实收款。",
   },
   faq: {
     heading: "常见问题",

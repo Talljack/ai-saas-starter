@@ -19,9 +19,7 @@ export default function PrivacyPage() {
 
       <div className="mt-8 space-y-6 text-base leading-relaxed text-[var(--text-secondary)]">
         <section className="space-y-2">
-          <h2 className="text-lg font-semibold text-[var(--text-primary)]">
-            1. Data we collect
-          </h2>
+          <h2 className="text-lg font-semibold text-[var(--text-primary)]">1. Data we collect</h2>
           <p>
             When you create an account on {siteConfig.brand.name}, we store your email address,
             basic profile metadata provided by your sign-in provider, your credit ledger, and the
@@ -52,9 +50,7 @@ export default function PrivacyPage() {
         </section>
 
         <section className="space-y-2">
-          <h2 className="text-lg font-semibold text-[var(--text-primary)]">
-            4. Contact
-          </h2>
+          <h2 className="text-lg font-semibold text-[var(--text-primary)]">4. Contact</h2>
           <p>
             Questions about privacy? Email{" "}
             <a

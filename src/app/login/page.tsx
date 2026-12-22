@@ -2,7 +2,8 @@
 
 import { KeyRound, Mail } from "lucide-react";
 import { useRouter } from "next/navigation";
-import React, { useState } from "react";
+import type React from "react";
+import { useState } from "react";
 import { siteConfig } from "@/config/site";
 import { useAuth } from "@/lib/auth/provider";
 import { useI18n } from "@/lib/i18n/provider";
@@ -92,9 +93,7 @@ export default function LoginPage() {
         <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
           {dict.auth.title}
         </h1>
-        <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
-          {dict.auth.subtitle}
-        </p>
+        <p className="mt-1.5 text-sm text-[var(--text-secondary)]">{dict.auth.subtitle}</p>
 
         <div className="mt-6 space-y-2.5">
           {!supabaseEnabled && siteConfig.auth.demoModeFallback && (
@@ -148,7 +147,7 @@ export default function LoginPage() {
                     "rounded-lg py-1.5 transition-colors duration-150",
                     mode === "magic"
                       ? "bg-[var(--bg-surface)] text-[var(--text-primary)]"
-                      : "text-[var(--text-secondary)]"
+                      : "text-[var(--text-secondary)]",
                   )}
                 >
                   {locale === "zh" ? "免密魔法链接" : "Magic Link"}
@@ -160,7 +159,7 @@ export default function LoginPage() {
                     "rounded-lg py-1.5 transition-colors duration-150",
                     mode === "password"
                       ? "bg-[var(--bg-surface)] text-[var(--text-primary)]"
-                      : "text-[var(--text-secondary)]"
+                      : "text-[var(--text-secondary)]",
                   )}
                 >
                   {locale === "zh" ? "邮箱密码登录" : "Email & Password"}
@@ -217,9 +216,7 @@ export default function LoginPage() {
             {dict.auth.magicLinkSent}
           </p>
         )}
-        {errorMsg && (
-          <p className="mt-3 text-sm text-red-600 dark:text-red-400">{errorMsg}</p>
-        )}
+        {errorMsg && <p className="mt-3 text-sm text-red-600 dark:text-red-400">{errorMsg}</p>}
       </div>
     </div>
   );

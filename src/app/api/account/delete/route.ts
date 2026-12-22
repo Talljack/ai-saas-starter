@@ -13,7 +13,7 @@ export async function POST() {
   if (!admin) {
     return NextResponse.json(
       { error: "Account deletion requires Supabase Admin configuration." },
-      { status: 503 }
+      { status: 503 },
     );
   }
 
@@ -26,9 +26,7 @@ export async function POST() {
   // Safety first: cancel all active/trialing/past_due Stripe subscriptions before deleting rows
   let canceledSubscriptions = 0;
   if (profile?.stripe_customer_id) {
-    canceledSubscriptions = await cancelAllCustomerSubscriptions(
-      profile.stripe_customer_id
-    );
+    canceledSubscriptions = await cancelAllCustomerSubscriptions(profile.stripe_customer_id);
   }
 
   await admin.from("profiles").delete().eq("id", user.id);

@@ -21,19 +21,13 @@ export function decomposeQuery(query: string): string[] {
   const clean = query.trim();
   const isZh = /[\u4e00-\u9fa5]/.test(clean);
   if (isZh) {
-    return [
-      `${clean} 核心对比与架构`,
-      `${clean} 生产环境最佳实践与避坑`,
-    ];
+    return [`${clean} 核心对比与架构`, `${clean} 生产环境最佳实践与避坑`];
   }
-  return [
-    `${clean} architecture comparison`,
-    `${clean} production best practices 2026`,
-  ];
+  return [`${clean} architecture comparison`, `${clean} production best practices 2026`];
 }
 
 export async function retrieveWebSources(
-  query: string
+  query: string,
 ): Promise<{ sources: SearchSource[]; provider: "tavily" | "demo" }> {
   const tavilyKey = process.env.TAVILY_API_KEY?.trim();
 
@@ -196,7 +190,7 @@ function buildDemoSynthesis(query: string): { answer: string; followups: string[
 
 export function createAgentSearchStream(
   query: string,
-  options?: { onError?: () => Promise<void> | void }
+  options?: { onError?: () => Promise<void> | void },
 ): ReadableStream<Uint8Array> {
   const encoder = new TextEncoder();
   const startedAt = Date.now();
@@ -204,7 +198,7 @@ export function createAgentSearchStream(
 
   const emit = (
     controller: ReadableStreamDefaultController<Uint8Array>,
-    event: AgentSearchEvent
+    event: AgentSearchEvent,
   ) => {
     controller.enqueue(encoder.encode(`${JSON.stringify(event)}\n`));
   };
@@ -226,7 +220,9 @@ export function createAgentSearchStream(
         emit(controller, {
           type: "step",
           step: "search",
-          label: isZh ? "正在检索实时来源并提取证据片段" : "Retrieving and ranking grounded sources",
+          label: isZh
+            ? "正在检索实时来源并提取证据片段"
+            : "Retrieving and ranking grounded sources",
         });
         const { sources, provider } = await retrieveWebSources(query);
         emit(controller, { type: "sources", sources, provider });
@@ -249,7 +245,7 @@ export function createAgentSearchStream(
             system:
               "You are a concise, high-signal AI research agent. Synthesize a direct answer using the numbered sources provided. Cite facts inline with [1], [2], etc. Use crisp Markdown headings and bullets. Respond in the same language as the user query.",
             prompt: `User question: ${query}\n\nRetrieved sources:\n${context}`,
-            maxTokens: 900,
+            maxOutputTokens: 900,
             temperature: 0.3,
           });
 

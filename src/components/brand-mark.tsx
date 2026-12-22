@@ -20,7 +20,7 @@ export function BrandMark({ size = "md" }: { size?: "sm" | "md" }) {
       aria-hidden="true"
       className={cn(
         dim,
-        "flex shrink-0 items-center justify-center bg-[var(--cta-bg)] text-[var(--cta-text)] font-bold"
+        "flex shrink-0 items-center justify-center bg-[var(--cta-bg)] text-[var(--cta-text)] font-bold",
       )}
     >
       {siteConfig.brand.icon.letter || siteConfig.brand.name.slice(0, 1)}

@@ -115,9 +115,7 @@ function CodeBlock({ lang, content }: { lang: string; content: string }) {
   return (
     <div className="overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)]">
       <div className="flex items-center justify-between border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3.5 py-1.5">
-        <span className="font-mono text-xs text-[var(--text-secondary)]">
-          {lang}
-        </span>
+        <span className="font-mono text-xs text-[var(--text-secondary)]">{lang}</span>
         <button
           type="button"
           onClick={handleCopy}
@@ -151,13 +149,7 @@ export function MarkdownView({
     <div className="space-y-3.5 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-[15px]">
       {blocks.map((block, idx) => {
         if (block.type === "code") {
-          return (
-            <CodeBlock
-              key={idx}
-              lang={block.lang || "text"}
-              content={block.content}
-            />
-          );
+          return <CodeBlock key={idx} lang={block.lang || "text"} content={block.content} />;
         }
         if (block.type === "heading") {
           const slugId = block.content

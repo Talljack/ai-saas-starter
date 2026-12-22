@@ -1,14 +1,6 @@
 "use client";
 
-import {
-  Command,
-  Globe,
-  Menu,
-  Moon,
-  Sun,
-  User,
-  X,
-} from "lucide-react";
+import { Command, Globe, Menu, Moon, Sun, User, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React, { useEffect, useState } from "react";
@@ -54,7 +46,7 @@ export function Navbar() {
         "sticky top-0 z-40 w-full transition-[background-color,border-color,backdrop-filter] duration-200",
         scrolled
           ? "bg-[var(--bg-canvas)]/90 backdrop-blur-md border-b border-[var(--border-hairline)]"
-          : "bg-transparent border-b border-transparent"
+          : "bg-transparent border-b border-transparent",
       )}
     >
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
@@ -67,10 +59,7 @@ export function Navbar() {
             <span>{siteConfig.brand.name}</span>
           </Link>
 
-          <nav
-            aria-label="Primary"
-            className="hidden md:flex items-center gap-6"
-          >
+          <nav aria-label="Primary" className="hidden md:flex items-center gap-6">
             {navItems.map((item) => {
               const active = pathname === item.href;
               return (
@@ -81,7 +70,7 @@ export function Navbar() {
                     "text-sm font-medium whitespace-nowrap shrink-0 transition-colors duration-150",
                     active
                       ? "text-[var(--text-primary)]"
-                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]",
                   )}
                 >
                   {item.label}
@@ -123,11 +112,7 @@ export function Navbar() {
               title={dict.nav.toggleTheme}
               className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] transition-colors duration-150"
             >
-              {theme === "dark" ? (
-                <Sun className="h-4 w-4" />
-              ) : (
-                <Moon className="h-4 w-4" />
-              )}
+              {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
           )}
 

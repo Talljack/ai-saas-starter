@@ -1,4 +1,5 @@
 ---
+
 title: "出海 AI SaaS 支付闭环实战：Stripe 与 Creem 双通道架构"
 description: "如何用同一套幂等履约引擎同时支持 Stripe 直连与 Creem MoR 代缴全球税务，并保护终身买断用户不被误降级。"
 date: "2026-12-21"

@@ -20,7 +20,7 @@ const chatSchema = z.object({
       z.object({
         role: z.enum(["user", "assistant"]),
         content: z.string().min(1).max(4000),
-      })
+      }),
     )
     .min(1)
     .max(20),
@@ -75,7 +75,7 @@ export async function POST(request: Request) {
   if (!siteConfig.features.floatingAgentChat) {
     return NextResponse.json(
       { error: "Floating Agent Chat is disabled in siteConfig.features." },
-      { status: 404 }
+      { status: 404 },
     );
   }
 
@@ -101,8 +101,11 @@ export async function POST(request: Request) {
   const totalChars = messages.reduce((sum, m) => sum + m.content.length, 0);
   if (totalChars > 12000) {
     return NextResponse.json(
-      { error: "Conversation exceeds the 12,000-character context cap. Start a new thread.", creditsDeducted: 0 },
-      { status: 400 }
+      {
+        error: "Conversation exceeds the 12,000-character context cap. Start a new thread.",
+        creditsDeducted: 0,
+      },
+      { status: 400 },
     );
   }
 
@@ -111,10 +114,7 @@ export async function POST(request: Request) {
     if (msg.role === "user") {
       const guardrail = validatePromptInput(msg.content);
       if (!guardrail.ok) {
-        return NextResponse.json(
-          { error: guardrail.reason, creditsDeducted: 0 },
-          { status: 400 }
-        );
+        return NextResponse.json({ error: guardrail.reason, creditsDeducted: 0 }, { status: 400 });
       }
     }
   }
@@ -125,9 +125,7 @@ export async function POST(request: Request) {
 
   // Force useSearch=false for unauthenticated guests or when agentSearch feature is disabled
   const useSearch = Boolean(
-    parsed.data.useSearch &&
-      siteConfig.features.agentSearch &&
-      effectiveUserId
+    parsed.data.useSearch && siteConfig.features.agentSearch && effectiveUserId,
   );
 
   const forwardedFor = request.headers.get("x-forwarded-for") || "127.0.0.1";
@@ -138,21 +136,15 @@ export async function POST(request: Request) {
     const debit = await consumeUserCredits(
       effectiveUserId,
       cost,
-      useSearch ? "agent_chat_search" : "agent_chat"
+      useSearch ? "agent_chat_search" : "agent_chat",
     );
     if (!debit.ok) {
-      return NextResponse.json(
-        { error: debit.error, balance: debit.balance },
-        { status: 402 }
-      );
+      return NextResponse.json({ error: debit.error, balance: debit.balance }, { status: 402 });
     }
   } else {
     const guestCheck = checkAndConsumeGuestQuota(ipHash);
     if (!guestCheck.ok) {
-      return NextResponse.json(
-        { error: guestCheck.error, requiresAuth: true },
-        { status: 401 }
-      );
+      return NextResponse.json({ error: guestCheck.error, requiresAuth: true }, { status: 401 });
     }
   }
 
@@ -192,7 +184,7 @@ export async function POST(request: Request) {
       model: resolved.model,
       system: `You are the built-in AI Agent assistant for ${siteConfig.brand.name}. Give concise, accurate, helpful answers in clean Markdown, matching the user's language.${searchContext}`,
       messages,
-      maxTokens: 700,
+      maxOutputTokens: 700,
       temperature: 0.4,
       onError: async () => {
         await refundOnce();
@@ -213,12 +205,9 @@ export async function POST(request: Request) {
     }
     return NextResponse.json(
       {
-        error:
-          err instanceof Error
-            ? `${err.message} (credits refunded)`
-            : "Agent chat failed.",
+        error: err instanceof Error ? `${err.message} (credits refunded)` : "Agent chat failed.",
       },
-      { status: 502 }
+      { status: 502 },
     );
   }
 }

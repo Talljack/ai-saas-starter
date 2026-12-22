@@ -21,7 +21,7 @@ export async function POST(request: Request) {
   if (!siteConfig.features.agentSearch) {
     return NextResponse.json(
       { error: "Agent Search module is disabled in siteConfig.features." },
-      { status: 404 }
+      { status: 404 },
     );
   }
 
@@ -39,16 +39,12 @@ export async function POST(request: Request) {
 
   const guardrail = validatePromptInput(parsed.data.query);
   if (!guardrail.ok) {
-    return NextResponse.json(
-      { error: guardrail.reason, creditsDeducted: 0 },
-      { status: 400 }
-    );
+    return NextResponse.json({ error: guardrail.reason, creditsDeducted: 0 }, { status: 400 });
   }
 
   const authUser = await getAuthenticatedUser();
   const effectiveUserId =
-    authUser?.id ??
-    (!isSupabaseConfigured() && parsed.data.demoSession ? "demo-user" : null);
+    authUser?.id ?? (!isSupabaseConfigured() && parsed.data.demoSession ? "demo-user" : null);
 
   const forwardedFor = request.headers.get("x-forwarded-for") || "127.0.0.1";
   const ipHash = hashClientIp(forwardedFor.split(",")[0].trim());
@@ -60,10 +56,7 @@ export async function POST(request: Request) {
   if (effectiveUserId) {
     const debit = await consumeUserCredits(effectiveUserId, cost, "agent_search");
     if (!debit.ok) {
-      return NextResponse.json(
-        { error: debit.error, balance: debit.balance },
-        { status: 402 }
-      );
+      return NextResponse.json({ error: debit.error, balance: debit.balance }, { status: 402 });
     }
     remainingBalance = debit.balance;
   } else {
@@ -75,7 +68,7 @@ export async function POST(request: Request) {
           requiresAuth: true,
           remainingGuestRuns: 0,
         },
-        { status: 401 }
+        { status: 401 },
       );
     }
     remainingGuestRuns = guestCheck.remainingGuestRuns;
@@ -113,7 +106,7 @@ export async function POST(request: Request) {
     await refundOnce();
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Agent search failed." },
-      { status: 502 }
+      { status: 502 },
     );
   }
 }

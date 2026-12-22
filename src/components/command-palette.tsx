@@ -2,7 +2,8 @@
 
 import { ArrowRight, Globe, Moon, Search, Sparkles, Sun, X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import React, { useEffect, useMemo, useState } from "react";
+import type React from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { siteConfig } from "@/config/site";
 import { OPEN_COMMAND_EVENT } from "@/lib/auth/events";
 import { useI18n } from "@/lib/i18n/provider";
@@ -17,6 +18,13 @@ export default function CommandPalette() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (open) {
+      inputRef.current?.focus();
+    }
+  }, [open]);
 
   useEffect(() => {
     const onOpen = () => {
@@ -71,7 +79,7 @@ export default function CommandPalette() {
                 router.push(
                   query.trim().length > 1
                     ? `/search?q=${encodeURIComponent(query.trim())}`
-                    : "/search"
+                    : "/search",
                 ),
             },
           ]
@@ -121,7 +129,7 @@ export default function CommandPalette() {
           ]
         : []),
     ],
-    [dict, isZh, query, router, theme, toggleTheme, toggleLocale]
+    [dict, isZh, query, router, theme, toggleTheme, toggleLocale],
   );
 
   const filtered = items.filter((item) => {
@@ -167,7 +175,7 @@ export default function CommandPalette() {
         <div className="flex items-center gap-3 border-b border-[var(--border-hairline)] px-4 py-3">
           <Search className="h-4 w-4 text-[var(--text-secondary)] shrink-0" />
           <input
-            autoFocus
+            ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -206,16 +214,14 @@ export default function CommandPalette() {
                       }}
                       className={cn(
                         "flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm font-medium text-[var(--text-primary)] transition-colors duration-150",
-                        active ? "bg-[var(--bg-subtle)]" : "hover:bg-[var(--bg-subtle)]"
+                        active ? "bg-[var(--bg-subtle)]" : "hover:bg-[var(--bg-subtle)]",
                       )}
                     >
                       <span className="flex items-center gap-2.5">
                         <Icon className="h-4 w-4 text-[var(--accent)]" />
                         <span>{item.label}</span>
                       </span>
-                      <span className="text-xs text-[var(--text-secondary)]">
-                        {item.group}
-                      </span>
+                      <span className="text-xs text-[var(--text-secondary)]">{item.group}</span>
                     </button>
                   </li>
                 );

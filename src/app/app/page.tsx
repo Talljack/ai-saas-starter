@@ -3,10 +3,7 @@
 import { Trash2 } from "lucide-react";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
-import {
-  LiveWorkbench,
-  type GenerationRecord,
-} from "@/components/live-workbench";
+import { type GenerationRecord, LiveWorkbench } from "@/components/live-workbench";
 import { openAuthModal } from "@/lib/auth/events";
 import { useAuth } from "@/lib/auth/provider";
 import { useI18n } from "@/lib/i18n/provider";
@@ -47,16 +44,16 @@ export default function StudioPage() {
     }
     void loadHistory();
     const deleteSingleItem = async (id: string) => {
-    const next = history.filter((item) => item.id !== id);
-    persistHistory(next);
-    if (user && !user.isDemo) {
-      await fetch(`/api/generations?id=${encodeURIComponent(id)}`, {
-        method: "DELETE",
-      }).catch(() => {});
-    }
-  };
+      const next = history.filter((item) => item.id !== id);
+      persistHistory(next);
+      if (user && !user.isDemo) {
+        await fetch(`/api/generations?id=${encodeURIComponent(id)}`, {
+          method: "DELETE",
+        }).catch(() => {});
+      }
+    };
 
-  return () => {
+    return () => {
       active = false;
     };
   }, [user]);
@@ -87,9 +84,7 @@ export default function StudioPage() {
           <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
             {dict.studio.title}
           </h1>
-          <p className="text-base text-[var(--text-secondary)]">
-            {dict.studio.subtitle}
-          </p>
+          <p className="text-base text-[var(--text-secondary)]">{dict.studio.subtitle}</p>
         </div>
 
         <div className="flex items-center gap-3">
@@ -161,9 +156,7 @@ export default function StudioPage() {
                     </button>
                   </div>
                 </div>
-                <p className="text-sm font-medium text-[var(--text-primary)]">
-                  {item.prompt}
-                </p>
+                <p className="text-sm font-medium text-[var(--text-primary)]">{item.prompt}</p>
                 <pre className="max-h-48 overflow-auto rounded-xl bg-[var(--bg-canvas)] p-3.5 font-mono text-xs leading-relaxed text-[var(--text-secondary)] whitespace-pre-wrap break-words">
                   {item.output}
                 </pre>

@@ -38,9 +38,5 @@ export function validatePromptInput(prompt: string): GuardrailResult {
 
 export function hashClientIp(ip: string): string {
   const salt = process.env.CRON_SECRET || "aetherkit-guest-salt";
-  return crypto
-    .createHash("sha256")
-    .update(`${salt}:${ip}`)
-    .digest("hex")
-    .slice(0, 24);
+  return crypto.createHash("sha256").update(`${salt}:${ip}`).digest("hex").slice(0, 24);
 }

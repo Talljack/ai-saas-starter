@@ -10,7 +10,7 @@ export function openAuthModal(notice?: string) {
   window.dispatchEvent(
     new CustomEvent<OpenAuthDetail>(OPEN_AUTH_EVENT, {
       detail: { notice },
-    })
+    }),
   );
 }
 

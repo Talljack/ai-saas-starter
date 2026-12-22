@@ -6,8 +6,15 @@ export const COOKIE_CONSENT_EVENT = "aetherkit:cookie-consent";
 export type AnalyticsProps = Record<string, string | number | boolean | undefined>;
 
 interface AnalyticsWindow extends Window {
-  gtag?: (command: "event", eventName: string, params?: Record<string, string | number | boolean>) => void;
-  plausible?: (eventName: string, options?: { props?: Record<string, string | number | boolean> }) => void;
+  gtag?: (
+    command: "event",
+    eventName: string,
+    params?: Record<string, string | number | boolean>,
+  ) => void;
+  plausible?: (
+    eventName: string,
+    options?: { props?: Record<string, string | number | boolean> },
+  ) => void;
   umami?: {
     track?: (eventName: string, data?: Record<string, string | number | boolean>) => void;
   };
@@ -22,7 +29,7 @@ export function hasConfiguredAnalytics(): boolean {
     m.plausibleDomain?.trim() ||
       m.gaMeasurementId?.trim() ||
       m.umamiWebsiteId?.trim() ||
-      m.clarityProjectId?.trim()
+      m.clarityProjectId?.trim(),
   );
 }
 
@@ -44,9 +51,9 @@ export function trackEvent(event: string, props?: AnalyticsProps): void {
     }
 
     const cleanProps = props
-      ? Object.fromEntries(
-          Object.entries(props).filter(([, value]) => value !== undefined)
-        ) as Record<string, string | number | boolean>
+      ? (Object.fromEntries(
+          Object.entries(props).filter(([, value]) => value !== undefined),
+        ) as Record<string, string | number | boolean>)
       : undefined;
 
     const w = window as AnalyticsWindow;

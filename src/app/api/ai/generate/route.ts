@@ -3,11 +3,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getPreset } from "@/config/site";
 import { hashClientIp, validatePromptInput } from "@/lib/ai/guardrails";
-import {
-  buildDemoResponse,
-  createDemoTextStream,
-  resolveAiModel,
-} from "@/lib/ai/provider";
+import { buildDemoResponse, createDemoTextStream, resolveAiModel } from "@/lib/ai/provider";
 import {
   checkAndConsumeGuestQuota,
   consumeUserCredits,
@@ -36,17 +32,14 @@ export async function POST(request: Request) {
   if (!parsed.success) {
     return NextResponse.json(
       { error: "Please provide a valid prompt and preset." },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
   const { presetId, prompt, demoSession } = parsed.data;
   const guardrail = validatePromptInput(prompt);
   if (!guardrail.ok) {
-    return NextResponse.json(
-      { error: guardrail.reason, creditsDeducted: 0 },
-      { status: 400 }
-    );
+    return NextResponse.json({ error: guardrail.reason, creditsDeducted: 0 }, { status: 400 });
   }
 
   const preset = getPreset(presetId);
@@ -61,16 +54,9 @@ export async function POST(request: Request) {
   let remainingGuestRuns: number | undefined;
 
   if (effectiveUserId) {
-    const debit = await consumeUserCredits(
-      effectiveUserId,
-      preset.creditCost,
-      `ai_${preset.id}`
-    );
+    const debit = await consumeUserCredits(effectiveUserId, preset.creditCost, `ai_${preset.id}`);
     if (!debit.ok) {
-      return NextResponse.json(
-        { error: debit.error, balance: debit.balance },
-        { status: 402 }
-      );
+      return NextResponse.json({ error: debit.error, balance: debit.balance }, { status: 402 });
     }
     remainingBalance = debit.balance;
   } else {
@@ -82,7 +68,7 @@ export async function POST(request: Request) {
           requiresAuth: true,
           remainingGuestRuns: 0,
         },
-        { status: 401 }
+        { status: 401 },
       );
     }
     remainingGuestRuns = guestCheck.remainingGuestRuns;
@@ -117,11 +103,7 @@ export async function POST(request: Request) {
       if (refunded) return;
       refunded = true;
       if (effectiveUserId) {
-        await refundUserCredits(
-          effectiveUserId,
-          preset.creditCost,
-          `refund_${preset.id}`
-        );
+        await refundUserCredits(effectiveUserId, preset.creditCost, `refund_${preset.id}`);
       } else {
         refundGuestQuota(ipHash);
       }
@@ -131,7 +113,7 @@ export async function POST(request: Request) {
       model: resolved.model,
       system: preset.systemPrompt,
       prompt: prompt.trim(),
-      maxTokens: preset.maxTokens,
+      maxOutputTokens: preset.maxTokens,
       temperature: preset.temperature,
       onError: async () => {
         await refundOnce();
@@ -162,20 +144,12 @@ export async function POST(request: Request) {
   } catch (err) {
     // Automatic credit / quota refund on synchronous provider failure
     if (effectiveUserId) {
-      await refundUserCredits(
-        effectiveUserId,
-        preset.creditCost,
-        `refund_${preset.id}`
-      );
+      await refundUserCredits(effectiveUserId, preset.creditCost, `refund_${preset.id}`);
     } else {
       refundGuestQuota(ipHash);
     }
 
-    const message =
-      err instanceof Error ? err.message : "AI generation failed.";
-    return NextResponse.json(
-      { error: `${message} Credits have been refunded.` },
-      { status: 502 }
-    );
+    const message = err instanceof Error ? err.message : "AI generation failed.";
+    return NextResponse.json({ error: `${message} Credits have been refunded.` }, { status: 502 });
   }
 }

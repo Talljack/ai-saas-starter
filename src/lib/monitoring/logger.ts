@@ -2,11 +2,7 @@ import { siteConfig } from "../../config/site.ts";
 
 export type LogLevel = "info" | "warn" | "error";
 
-export function logEvent(
-  level: LogLevel,
-  event: string,
-  context: Record<string, unknown> = {}
-) {
+export function logEvent(level: LogLevel, event: string, context: Record<string, unknown> = {}) {
   if (!siteConfig.monitoring.structuredLogs) return;
 
   const entry = {

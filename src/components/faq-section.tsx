@@ -26,13 +26,11 @@ export function FaqSection() {
                 onClick={() => setOpenIndex(isOpen ? null : idx)}
                 className="flex w-full items-center justify-between gap-4 text-left"
               >
-                <span className="text-base font-semibold text-[var(--text-primary)]">
-                  {item.q}
-                </span>
+                <span className="text-base font-semibold text-[var(--text-primary)]">{item.q}</span>
                 <ChevronDown
                   className={cn(
                     "h-5 w-5 shrink-0 text-[var(--text-secondary)] transition-transform duration-200",
-                    isOpen && "rotate-180"
+                    isOpen && "rotate-180",
                   )}
                 />
               </button>

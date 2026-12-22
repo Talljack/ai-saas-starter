@@ -15,7 +15,7 @@ export async function POST() {
   if (!stripe || !admin) {
     return NextResponse.json(
       { error: "Billing portal is unavailable in Demo Mode." },
-      { status: 503 }
+      { status: 503 },
     );
   }
 
@@ -28,7 +28,7 @@ export async function POST() {
   if (!profile?.stripe_customer_id) {
     return NextResponse.json(
       { error: "No Stripe billing profile found for this account yet." },
-      { status: 400 }
+      { status: 400 },
     );
   }
 

@@ -28,7 +28,7 @@ export async function POST(request: Request) {
   if (!verified.ok || !verified.userId) {
     return NextResponse.json(
       { error: "Invalid or revoked API key. Pass Authorization: Bearer ak_live_..." },
-      { status: 401 }
+      { status: 401 },
     );
   }
 
@@ -36,7 +36,7 @@ export async function POST(request: Request) {
   if (!rate.ok) {
     return NextResponse.json(
       { error: "Rate limit exceeded (60 req/min per API key)." },
-      { status: 429, headers: { "Retry-After": String(rate.retryAfterSec) } }
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSec) } },
     );
   }
 
@@ -62,14 +62,11 @@ export async function POST(request: Request) {
     verified.userId,
     preset.creditCost,
     `api_v1_${preset.id}`,
-    verified.keyId
+    verified.keyId,
   );
 
   if (!debit.ok) {
-    return NextResponse.json(
-      { error: debit.error, balance: debit.balance },
-      { status: 402 }
-    );
+    return NextResponse.json({ error: debit.error, balance: debit.balance }, { status: 402 });
   }
 
   const startedAt = Date.now();
@@ -94,7 +91,7 @@ export async function POST(request: Request) {
       model: resolved.model,
       system: preset.systemPrompt,
       prompt: parsed.data.prompt.trim(),
-      maxTokens: preset.maxTokens,
+      maxOutputTokens: preset.maxTokens,
       temperature: preset.temperature,
     });
 
@@ -113,7 +110,7 @@ export async function POST(request: Request) {
       verified.userId,
       preset.creditCost,
       `refund_v1_${preset.id}`,
-      verified.keyId
+      verified.keyId,
     );
     return NextResponse.json(
       {
@@ -122,7 +119,7 @@ export async function POST(request: Request) {
             ? `${err.message} (credits refunded)`
             : "AI provider error (credits refunded).",
       },
-      { status: 502 }
+      { status: 502 },
     );
   }
 }

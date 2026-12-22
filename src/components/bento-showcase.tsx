@@ -1,25 +1,12 @@
 "use client";
 
-import {
-  Coins,
-  Cpu,
-  Database,
-  HardDrive,
-  KeyRound,
-  Radio,
-  ShieldCheck,
-} from "lucide-react";
-import React, { useState } from "react";
+import { Coins, Cpu, Database, HardDrive, KeyRound, Radio, ShieldCheck } from "lucide-react";
+import type React from "react";
+import { useState } from "react";
 import { useI18n } from "@/lib/i18n/provider";
 import { cn } from "@/lib/utils";
 
-function SpotlightTile({
-  className,
-  children,
-}: {
-  className?: string;
-  children: React.ReactNode;
-}) {
+function SpotlightTile({ className, children }: { className?: string; children: React.ReactNode }) {
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     e.currentTarget.style.setProperty("--mx", `${e.clientX - rect.left}px`);
@@ -31,9 +18,7 @@ function SpotlightTile({
       onMouseMove={handleMouseMove}
       className={cn("spotlight-card rounded-2xl p-6 sm:p-7", className)}
     >
-      <div className="relative z-10 h-full flex flex-col justify-between">
-        {children}
-      </div>
+      <div className="relative z-10 h-full flex flex-col justify-between">{children}</div>
     </div>
   );
 }
@@ -107,7 +92,7 @@ export function BentoShowcase() {
                         "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors duration-150",
                         active
                           ? "bg-[var(--cta-bg)] text-[var(--cta-text)]"
-                          : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                          : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]",
                       )}
                     >
                       <Icon className="h-3.5 w-3.5" />

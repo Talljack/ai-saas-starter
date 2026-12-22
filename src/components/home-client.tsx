@@ -29,8 +29,7 @@ export function HomeClient() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 h-[520px] overflow-hidden opacity-15 dark:opacity-50"
           style={{
-            maskImage:
-              "radial-gradient(ellipse 72% 68% at 50% 24%, #000 18%, transparent 78%)",
+            maskImage: "radial-gradient(ellipse 72% 68% at 50% 24%, #000 18%, transparent 78%)",
             WebkitMaskImage:
               "radial-gradient(ellipse 72% 68% at 50% 24%, #000 18%, transparent 78%)",
           }}
@@ -42,10 +41,7 @@ export function HomeClient() {
           />
         </div>
 
-        <div
-          aria-hidden="true"
-          className="hero-grid pointer-events-none absolute inset-0"
-        />
+        <div aria-hidden="true" className="hero-grid pointer-events-none absolute inset-0" />
         <div
           aria-hidden="true"
           className="chrome-spotlight pointer-events-none absolute inset-x-0 top-0 h-[480px]"
@@ -56,16 +52,14 @@ export function HomeClient() {
             <h1 className="text-[clamp(2.35rem,5.4vw,4.5rem)] font-extrabold leading-[1.03] tracking-[-0.035em] text-[var(--text-primary)]">
               {isZh ? (
                 <>
-                  第一天上线，支付、积分与{" "}
-                  <span className="headline-gradient">流式 AI</span> 就已就绪。
+                  第一天上线，支付、积分与 <span className="headline-gradient">流式 AI</span>{" "}
+                  就已就绪。
                 </>
               ) : (
                 <>
                   Ship your AI SaaS with{" "}
-                  <span className="headline-gradient">
-                    billing, credits, and streaming
-                  </span>{" "}
-                  ready on day one.
+                  <span className="headline-gradient">billing, credits, and streaming</span> ready
+                  on day one.
                 </>
               )}
             </h1>
@@ -99,7 +93,7 @@ export function HomeClient() {
                     "inline-flex items-center gap-2 rounded-lg px-4 py-1.5 text-sm font-semibold whitespace-nowrap shrink-0 transition-colors duration-150",
                     heroMode === "studio"
                       ? "bg-[var(--cta-bg)] text-[var(--cta-text)]"
-                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]",
                   )}
                 >
                   <Sparkles className="h-4 w-4" />
@@ -114,7 +108,7 @@ export function HomeClient() {
                     "inline-flex items-center gap-2 rounded-lg px-4 py-1.5 text-sm font-semibold whitespace-nowrap shrink-0 transition-colors duration-150",
                     heroMode === "search"
                       ? "bg-[var(--cta-bg)] text-[var(--cta-text)]"
-                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]",
                   )}
                 >
                   <Search className="h-4 w-4" />

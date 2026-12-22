@@ -1,9 +1,10 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import type React from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { type PlanId, siteConfig } from "@/config/site";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { siteConfig, type PlanId } from "@/config/site";
 
 export interface SessionUser {
   id: string;
@@ -46,7 +47,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               credits: typeof data.balance === "number" ? data.balance : prev.credits,
               plan: data.plan ?? prev.plan,
             }
-          : prev
+          : prev,
       );
     } catch {
       // ignore transient network errors
@@ -101,8 +102,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           authUser.user_metadata?.full_name ??
           authUser.user_metadata?.name ??
           null,
-        avatarUrl:
-          profile?.avatar_url ?? authUser.user_metadata?.avatar_url ?? null,
+        avatarUrl: profile?.avatar_url ?? authUser.user_metadata?.avatar_url ?? null,
         role: profile?.role === "admin" ? "admin" : "user",
         plan: (profile?.plan as PlanId) ?? "free",
         credits: profile?.credit_balance ?? siteConfig.quotas.signupBonusCredits,
@@ -136,13 +136,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             return {
               ...prev,
               credits:
-                typeof updated.credit_balance === "number"
-                  ? updated.credit_balance
-                  : prev.credits,
+                typeof updated.credit_balance === "number" ? updated.credit_balance : prev.credits,
               plan: updated.plan ?? prev.plan,
             };
           });
-        }
+        },
       )
       .subscribe();
 

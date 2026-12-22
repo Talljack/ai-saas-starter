@@ -24,7 +24,7 @@ function walk(dir, results = []) {
 }
 
 function runAudit() {
-  console.log("\n[1/4] Running static anti-pattern & safety audit...");
+  console.log("\n[1/5] Running static anti-pattern & safety audit...");
   const files = walk(path.join(root, "src"));
   const failures = [];
 
@@ -39,28 +39,36 @@ function runAudit() {
   const webhookFile = path.join(root, "src/app/api/webhooks/stripe/route.ts");
   const webhookText = fs.readFileSync(webhookFile, "utf8");
   if (!webhookText.includes('.neq("plan", "lifetime")')) {
-    failures.push("src/app/api/webhooks/stripe/route.ts: missing Lifetime buyer protection (.neq('plan', 'lifetime'))");
+    failures.push(
+      "src/app/api/webhooks/stripe/route.ts: missing Lifetime buyer protection (.neq('plan', 'lifetime'))",
+    );
   }
   if (!webhookText.includes('session.payment_status !== "paid"')) {
     failures.push("src/app/api/webhooks/stripe/route.ts: missing payment_status === 'paid' guard");
   }
   if (!webhookText.includes("fulfillRenewalInvoice")) {
-    failures.push("src/app/api/webhooks/stripe/route.ts: missing renewal credit fulfillment on subscription_cycle");
+    failures.push(
+      "src/app/api/webhooks/stripe/route.ts: missing renewal credit fulfillment on subscription_cycle",
+    );
   }
 
   const deleteFile = path.join(root, "src/app/api/account/delete/route.ts");
   const deleteText = fs.readFileSync(deleteFile, "utf8");
   if (!deleteText.includes("cancelAllCustomerSubscriptions")) {
-    failures.push("src/app/api/account/delete/route.ts: must cancel active Stripe subscriptions before deleting account");
+    failures.push(
+      "src/app/api/account/delete/route.ts: must cancel active Stripe subscriptions before deleting account",
+    );
   }
 
   const migrationSql = fs.readFileSync(
     path.join(root, "supabase/migrations/20250101000000_init.sql"),
-    "utf8"
+    "utf8",
   );
   const schemaSql = fs.readFileSync(path.join(root, "supabase/schema.sql"), "utf8");
   if (migrationSql !== schemaSql) {
-    failures.push("supabase/schema.sql has drifted from supabase/migrations/20250101000000_init.sql");
+    failures.push(
+      "supabase/schema.sql has drifted from supabase/migrations/20250101000000_init.sql",
+    );
   }
   if (!migrationSql.includes("revoke update on public.profiles from authenticated")) {
     failures.push("SQL migration missing column-level UPDATE revoke on public.profiles");
@@ -82,8 +90,9 @@ function runCmd(label, cmd) {
 }
 
 runAudit();
-runCmd("[2/4] TypeScript typecheck...", "pnpm typecheck");
-runCmd("[3/4] Unit tests (i18n parity, guardrails, credit ledger, SKUs)...", "pnpm test");
-runCmd("[4/4] Next.js production build...", "pnpm build");
+runCmd("[2/5] Biome lint & format check...", "pnpm lint");
+runCmd("[3/5] TypeScript typecheck...", "pnpm typecheck");
+runCmd("[4/5] Unit tests (i18n parity, guardrails, credit ledger, SKUs)...", "pnpm test");
+runCmd("[5/5] Next.js production build...", "pnpm build");
 
-console.log("\nAll 4 verification gates passed.");
+console.log("\nAll 5 verification gates passed.");

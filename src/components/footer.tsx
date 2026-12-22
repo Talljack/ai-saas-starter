@@ -38,12 +38,18 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/pricing" className="hover:text-[var(--text-primary)] transition-colors">
+                <Link
+                  href="/pricing"
+                  className="hover:text-[var(--text-primary)] transition-colors"
+                >
                   {dict.nav.pricing}
                 </Link>
               </li>
               <li>
-                <Link href="/dashboard" className="hover:text-[var(--text-primary)] transition-colors">
+                <Link
+                  href="/dashboard"
+                  className="hover:text-[var(--text-primary)] transition-colors"
+                >
                   {dict.nav.dashboard}
                 </Link>
               </li>
@@ -69,7 +75,10 @@ export function Footer() {
               )}
               {siteConfig.features.changelog && (
                 <li>
-                  <Link href="/changelog" className="hover:text-[var(--text-primary)] transition-colors">
+                  <Link
+                    href="/changelog"
+                    className="hover:text-[var(--text-primary)] transition-colors"
+                  >
                     {locale === "zh" ? "更新日志" : "Changelog"}
                   </Link>
                 </li>
@@ -88,7 +97,10 @@ export function Footer() {
             </h3>
             <ul className="space-y-2.5 text-sm text-[var(--text-secondary)]">
               <li>
-                <Link href="/privacy" className="hover:text-[var(--text-primary)] transition-colors">
+                <Link
+                  href="/privacy"
+                  className="hover:text-[var(--text-primary)] transition-colors"
+                >
                   {dict.footer.privacy}
                 </Link>
               </li>
@@ -118,9 +130,7 @@ export function Footer() {
           <p>
             © {year} {siteConfig.brand.name}. {dict.footer.rights}
           </p>
-          <p className="font-mono text-xs text-[var(--text-secondary)]">
-            {siteConfig.brand.slug}
-          </p>
+          <p className="font-mono text-xs text-[var(--text-secondary)]">{siteConfig.brand.slug}</p>
         </div>
       </div>
     </footer>

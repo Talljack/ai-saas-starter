@@ -1,5 +1,5 @@
 import { siteConfig } from "../../config/site.ts";
-import { en, type Dictionary } from "./en";
+import { type Dictionary, en } from "./en";
 import { zh } from "./zh";
 
 export type { Dictionary };

@@ -2,7 +2,8 @@
 
 import { Check, Copy, CornerDownLeft, Download, Sparkles, Square } from "lucide-react";
 import Link from "next/link";
-import React, { useEffect, useRef, useState } from "react";
+import type React from "react";
+import { useEffect, useRef, useState } from "react";
 import { MarkdownView } from "@/components/markdown-view";
 import { siteConfig } from "@/config/site";
 import { openAuthModal } from "@/lib/auth/events";
@@ -30,29 +31,21 @@ export function LiveWorkbench({
   const { dict, locale } = useI18n();
   const { user, refreshCredits } = useAuth();
   const [presetId, setPresetId] = useState<string>(siteConfig.presets[0].id);
-  const [prompt, setPrompt] = useState<string>(
-    siteConfig.presets[0].samplePrompt[locale]
-  );
+  const [prompt, setPrompt] = useState<string>(siteConfig.presets[0].samplePrompt[locale]);
   const [output, setOutput] = useState<string>("");
   const [streaming, setStreaming] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [needsUpgrade, setNeedsUpgrade] = useState(false);
   const [providerLabel, setProviderLabel] = useState<string>("demo");
-  const [guestRemaining, setGuestRemaining] = useState<number>(
-    siteConfig.quotas.guestDailyLimit
-  );
+  const [guestRemaining, setGuestRemaining] = useState<number>(siteConfig.quotas.guestDailyLimit);
   const [copied, setCopied] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
 
-  const activePreset =
-    siteConfig.presets.find((p) => p.id === presetId) ?? siteConfig.presets[0];
+  const activePreset = siteConfig.presets.find((p) => p.id === presetId) ?? siteConfig.presets[0];
 
   useEffect(() => {
     setPrompt((current) => {
-      if (
-        current === activePreset.samplePrompt.en ||
-        current === activePreset.samplePrompt.zh
-      ) {
+      if (current === activePreset.samplePrompt.en || current === activePreset.samplePrompt.zh) {
         return activePreset.samplePrompt[locale];
       }
       return current;
@@ -209,7 +202,7 @@ export function LiveWorkbench({
                   "rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap shrink-0 transition-[background-color,color] duration-150",
                   selected
                     ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs"
-                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]",
                 )}
               >
                 {preset.name[locale]}
@@ -221,9 +214,7 @@ export function LiveWorkbench({
         <div className="flex items-center justify-between gap-4 text-sm text-[var(--text-secondary)] sm:justify-end">
           <span className="tabular-nums whitespace-nowrap shrink-0">
             {activePreset.creditCost}{" "}
-            {activePreset.creditCost === 1
-              ? dict.hero.creditsCost
-              : dict.hero.creditsCostPlural}
+            {activePreset.creditCost === 1 ? dict.hero.creditsCost : dict.hero.creditsCostPlural}
           </span>
           {user ? (
             <span className="tabular-nums font-medium text-[var(--text-primary)] whitespace-nowrap shrink-0">

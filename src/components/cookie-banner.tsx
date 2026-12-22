@@ -43,8 +43,7 @@ export default function CookieBanner() {
   };
 
   return (
-    <div
-      role="region"
+    <section
       aria-label="Cookie consent"
       className="fixed bottom-20 left-4 right-4 sm:bottom-5 sm:left-5 sm:right-auto z-30 max-w-sm rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-4 shadow-2xl"
     >
@@ -72,6 +71,6 @@ export default function CookieBanner() {
           {isZh ? "仅必要项" : "Essential only"}
         </button>
       </div>
-    </div>
+    </section>
   );
 }

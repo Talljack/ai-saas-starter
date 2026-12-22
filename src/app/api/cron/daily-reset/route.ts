@@ -9,7 +9,7 @@ export async function GET(request: Request) {
   if (!secret) {
     return NextResponse.json(
       { error: "CRON_SECRET is not configured (fail-closed)." },
-      { status: 401 }
+      { status: 401 },
     );
   }
 

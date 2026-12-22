@@ -17,7 +17,7 @@ export interface RateLimitResult {
 export function checkRateLimit(
   key: string,
   maxRequests: number,
-  windowMs: number
+  windowMs: number,
 ): RateLimitResult {
   const now = Date.now();
   const existing = buckets.get(key);

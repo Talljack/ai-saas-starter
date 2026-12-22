@@ -1,7 +1,8 @@
 "use client";
 
 import { KeyRound, Mail, X } from "lucide-react";
-import React, { useEffect, useState } from "react";
+import type React from "react";
+import { useEffect, useState } from "react";
 import { siteConfig } from "@/config/site";
 import { OPEN_AUTH_EVENT, type OpenAuthDetail } from "@/lib/auth/events";
 import { useAuth } from "@/lib/auth/provider";
@@ -16,9 +17,7 @@ export default function AuthModal() {
   const [notice, setNotice] = useState<string | null>(null);
   const canMagic = siteConfig.auth.providers.emailMagicLink;
   const canPassword = siteConfig.auth.providers.emailPassword;
-  const [mode, setMode] = useState<"magic" | "password">(
-    canMagic ? "magic" : "password"
-  );
+  const [mode, setMode] = useState<"magic" | "password">(canMagic ? "magic" : "password");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
@@ -55,7 +54,7 @@ export default function AuthModal() {
       return;
     }
     const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(
-      window.location.pathname
+      window.location.pathname,
     )}`;
     await supabase.auth.signInWithOAuth({
       provider,
@@ -138,9 +137,7 @@ export default function AuthModal() {
             >
               {dict.auth.title}
             </h2>
-            <p className="text-sm text-[var(--text-secondary)]">
-              {dict.auth.subtitle}
-            </p>
+            <p className="text-sm text-[var(--text-secondary)]">{dict.auth.subtitle}</p>
           </div>
           <button
             type="button"
@@ -210,7 +207,7 @@ export default function AuthModal() {
                     "rounded-lg py-1.5 transition-colors duration-150",
                     mode === "magic"
                       ? "bg-[var(--bg-surface)] text-[var(--text-primary)]"
-                      : "text-[var(--text-secondary)]"
+                      : "text-[var(--text-secondary)]",
                   )}
                 >
                   {locale === "zh" ? "免密魔法链接" : "Magic Link"}
@@ -222,7 +219,7 @@ export default function AuthModal() {
                     "rounded-lg py-1.5 transition-colors duration-150",
                     mode === "password"
                       ? "bg-[var(--bg-surface)] text-[var(--text-primary)]"
-                      : "text-[var(--text-secondary)]"
+                      : "text-[var(--text-secondary)]",
                   )}
                 >
                   {locale === "zh" ? "邮箱密码登录" : "Email & Password"}
@@ -279,9 +276,7 @@ export default function AuthModal() {
             {dict.auth.magicLinkSent}
           </p>
         )}
-        {errorMsg && (
-          <p className="mt-3 text-sm text-red-600 dark:text-red-400">{errorMsg}</p>
-        )}
+        {errorMsg && <p className="mt-3 text-sm text-red-600 dark:text-red-400">{errorMsg}</p>}
       </div>
     </div>
   );

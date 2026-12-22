@@ -20,7 +20,8 @@ export function AnalyticsScripts() {
   const rawGaId = siteConfig.monitoring.gaMeasurementId?.trim() || "";
   const gaId = SAFE_ID_REGEX.test(rawGaId) ? rawGaId : "";
   const umamiId = siteConfig.monitoring.umamiWebsiteId?.trim();
-  const umamiSrc = siteConfig.monitoring.umamiScriptUrl?.trim() || "https://cloud.umami.is/script.js";
+  const umamiSrc =
+    siteConfig.monitoring.umamiScriptUrl?.trim() || "https://cloud.umami.is/script.js";
   const rawClarityId = siteConfig.monitoring.clarityProjectId?.trim() || "";
   const clarityId = SAFE_ID_REGEX.test(rawClarityId) ? rawClarityId : "";
 
@@ -71,12 +72,7 @@ export function AnalyticsScripts() {
         </>
       )}
       {umamiId && (
-        <Script
-          defer
-          data-website-id={umamiId}
-          src={umamiSrc}
-          strategy="afterInteractive"
-        />
+        <Script defer data-website-id={umamiId} src={umamiSrc} strategy="afterInteractive" />
       )}
       {clarityId && (
         <Script id="clarity-init" strategy="afterInteractive">

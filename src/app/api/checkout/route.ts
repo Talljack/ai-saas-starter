@@ -45,7 +45,7 @@ export async function POST(request: Request) {
         requiresAuth: true,
         demoMode: !isSupabaseConfigured(),
       },
-      { status: 401 }
+      { status: 401 },
     );
   }
 
@@ -60,7 +60,7 @@ export async function POST(request: Request) {
           error: "Creem is not configured yet. Add CREEM_API_KEY in .env.local.",
           demoMode: true,
         },
-        { status: 503 }
+        { status: 503 },
       );
     }
 
@@ -90,10 +90,7 @@ export async function POST(request: Request) {
     });
 
     if (admin && orderId) {
-      await admin
-        .from("orders")
-        .update({ stripe_session_id: creem.checkoutId })
-        .eq("id", orderId);
+      await admin.from("orders").update({ stripe_session_id: creem.checkoutId }).eq("id", orderId);
     }
 
     return NextResponse.json({
@@ -110,7 +107,7 @@ export async function POST(request: Request) {
         error: "Stripe is not configured yet. Add STRIPE_SECRET_KEY in .env.local.",
         demoMode: true,
       },
-      { status: 503 }
+      { status: 503 },
     );
   }
 
@@ -143,7 +140,7 @@ export async function POST(request: Request) {
   const session = await stripe.checkout.sessions.create({
     mode: sku.mode,
     customer: stripeCustomerId,
-    customer_email: stripeCustomerId ? undefined : user.email ?? undefined,
+    customer_email: stripeCustomerId ? undefined : (user.email ?? undefined),
     line_items: [buildCheckoutLineItem(sku)],
     allow_promotion_codes: siteConfig.billing.allowPromotionCodes,
     success_url: successUrl,
@@ -156,10 +153,7 @@ export async function POST(request: Request) {
   });
 
   if (admin && orderId) {
-    await admin
-      .from("orders")
-      .update({ stripe_session_id: session.id })
-      .eq("id", orderId);
+    await admin.from("orders").update({ stripe_session_id: session.id }).eq("id", orderId);
   }
 
   return NextResponse.json({

@@ -1,5 +1,5 @@
 import Stripe from "stripe";
-import { getSku, siteConfig, type SkuDefinition } from "@/config/site";
+import { getSku, type SkuDefinition, siteConfig } from "@/config/site";
 import { grantUserCredits } from "@/lib/credits/ledger";
 import { sendTransactionalEmail } from "@/lib/email/send";
 import { renderPaymentReceiptEmail } from "@/lib/email/templates";
@@ -20,7 +20,7 @@ export function getStripeClient(): Stripe | null {
 }
 
 export function buildCheckoutLineItem(
-  sku: SkuDefinition
+  sku: SkuDefinition,
 ): Stripe.Checkout.SessionCreateParams.LineItem {
   const configuredPriceId = process.env[sku.envPriceKey]?.trim();
   if (configuredPriceId) {
@@ -124,10 +124,7 @@ export async function fulfillPaidOrder(params: {
   // Upgrade plan without ever downgrading an existing Lifetime buyer
   if (sku.planGranted === "lifetime") {
     profileUpdates.plan = "lifetime";
-    await admin
-      .from("profiles")
-      .update(profileUpdates)
-      .eq("id", params.userId);
+    await admin.from("profiles").update(profileUpdates).eq("id", params.userId);
   } else if (sku.planGranted === "pro") {
     profileUpdates.plan = "pro";
     await admin
@@ -136,10 +133,7 @@ export async function fulfillPaidOrder(params: {
       .eq("id", params.userId)
       .neq("plan", "lifetime");
   } else if (Object.keys(profileUpdates).length > 1) {
-    await admin
-      .from("profiles")
-      .update(profileUpdates)
-      .eq("id", params.userId);
+    await admin.from("profiles").update(profileUpdates).eq("id", params.userId);
   }
 
   if (sku.creditsGranted > 0) {
@@ -147,7 +141,7 @@ export async function fulfillPaidOrder(params: {
       params.userId,
       sku.creditsGranted,
       `purchase_${sku.id}`,
-      params.orderId || params.stripeSessionId
+      params.orderId || params.stripeSessionId,
     );
   }
 
@@ -217,7 +211,7 @@ export async function fulfillRenewalInvoice(params: {
     profile.id,
     credits,
     params.interval === "year" ? "renewal_yearly" : "renewal_monthly",
-    params.invoiceId
+    params.invoiceId,
   );
 
   return { granted: true, reason: "ok" };
@@ -226,18 +220,12 @@ export async function fulfillRenewalInvoice(params: {
 /**
  * Cancels all active, trialing, or past_due Stripe subscriptions before deleting a user account.
  */
-export async function cancelAllCustomerSubscriptions(
-  stripeCustomerId: string
-): Promise<number> {
+export async function cancelAllCustomerSubscriptions(stripeCustomerId: string): Promise<number> {
   const stripe = getStripeClient();
   if (!stripe || !stripeCustomerId) return 0;
 
   let canceled = 0;
-  const statuses: Array<"active" | "trialing" | "past_due"> = [
-    "active",
-    "trialing",
-    "past_due",
-  ];
+  const statuses: Array<"active" | "trialing" | "past_due"> = ["active", "trialing", "past_due"];
 
   for (const status of statuses) {
     const subs = await stripe.subscriptions.list({

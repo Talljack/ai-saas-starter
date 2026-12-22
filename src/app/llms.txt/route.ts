@@ -15,13 +15,19 @@ export function GET() {
     `## Core Pages`,
     `- [Home](${base}/): Interactive AI workflow workbench, Agent Search, architecture overview, and pricing.`,
     ...(siteConfig.features.aiStudio
-      ? [`- [AI Studio](${base}/app): Multi-provider streaming AI workspace with credit metering and Markdown export.`]
+      ? [
+          `- [AI Studio](${base}/app): Multi-provider streaming AI workspace with credit metering and Markdown export.`,
+        ]
       : []),
     ...(siteConfig.features.agentSearch
-      ? [`- [Agent Search](${base}/search): Multi-step AI research agent with source retrieval, inline citations, and follow-up threads.`]
+      ? [
+          `- [Agent Search](${base}/search): Multi-step AI research agent with source retrieval, inline citations, and follow-up threads.`,
+        ]
       : []),
     ...(siteConfig.billing.enabled
-      ? [`- [Pricing](${base}/pricing): Monthly (${formatUsd(siteConfig.skus.monthly.priceCents)}/mo), Yearly (${formatUsd(siteConfig.skus.yearly.priceCents)}/yr), Lifetime (${formatUsd(siteConfig.skus.lifetime.priceCents)}), and Credit Packs (${formatUsd(siteConfig.skus.credits_500.priceCents)} / ${siteConfig.skus.credits_500.creditsGranted} credits).`]
+      ? [
+          `- [Pricing](${base}/pricing): Monthly (${formatUsd(siteConfig.skus.monthly.priceCents)}/mo), Yearly (${formatUsd(siteConfig.skus.yearly.priceCents)}/yr), Lifetime (${formatUsd(siteConfig.skus.lifetime.priceCents)}), and Credit Packs (${formatUsd(siteConfig.skus.credits_500.priceCents)} / ${siteConfig.skus.credits_500.creditsGranted} credits).`,
+        ]
       : []),
     ...(siteConfig.features.changelog
       ? [`- [Changelog](${base}/changelog): Product release notes and architecture updates.`]
@@ -43,7 +49,7 @@ export function GET() {
     `- [Privacy Policy](${base}/privacy)`,
     `- [Terms of Service](${base}/terms)`,
     `- [Refund Policy](${base}/refund)`,
-    `- Support: ${siteConfig.brand.supportEmail}`
+    `- Support: ${siteConfig.brand.supportEmail}`,
   );
 
   return new NextResponse(lines.join("\n"), {

@@ -61,7 +61,7 @@ export async function listUserApiKeys(userId: string): Promise<ApiKeySummary[]> 
 
 export async function createUserApiKey(
   userId: string,
-  name: string
+  name: string,
 ): Promise<{ key: ApiKeySummary; plaintext: string }> {
   const { rawKey, prefix, hash } = generateRawApiKey();
   const cleanName = name.trim().slice(0, 60) || "Default Key";

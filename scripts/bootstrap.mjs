@@ -32,7 +32,7 @@ const twitter = readFlag("--twitter") || (slug ? `@${slug.replace(/-/g, "")}` : 
 
 if (!name) {
   console.error(
-    "Usage: pnpm bootstrap -- --name <BrandName> [--slug <slug>] [--domain <https://...>] [--email <support@...>] [--twitter <@handle>]"
+    "Usage: pnpm bootstrap -- --name <BrandName> [--slug <slug>] [--domain <https://...>] [--email <support@...>] [--twitter <@handle>]",
   );
   process.exit(1);
 }
@@ -58,27 +58,25 @@ replaceInFile("src/config/site.ts", (content) =>
     .replace(/domain:\s*"[^"]+"/, `domain: "${cleanDomain}"`)
     .replace(/supportEmail:\s*"[^"]+"/, `supportEmail: "${cleanEmail}"`)
     .replace(/twitterHandle:\s*"[^"]+"/, `twitterHandle: "${twitter}"`)
-    .replace(/letter:\s*"[^"]+"/, `letter: "${name.slice(0, 1).toUpperCase()}"`)
+    .replace(/letter:\s*"[^"]+"/, `letter: "${name.slice(0, 1).toUpperCase()}"`),
 );
 
 replaceInFile("package.json", (content) =>
-  content.replace(/"name":\s*"[^"]+"/, `"name": "${slug}"`)
+  content.replace(/"name":\s*"[^"]+"/, `"name": "${slug}"`),
 );
 
-replaceInFile("src/lib/i18n/en.ts", (content) =>
-  content.replace(/AetherKit/g, name)
-);
+replaceInFile("src/lib/i18n/en.ts", (content) => content.replace(/AetherKit/g, name));
 
-replaceInFile("src/lib/i18n/zh.ts", (content) =>
-  content.replace(/AetherKit/g, name)
-);
+replaceInFile("src/lib/i18n/zh.ts", (content) => content.replace(/AetherKit/g, name));
 
 replaceInFile(".env.example", (content) =>
-  content.replace(/RESEND_FROM_EMAIL=.*/, `RESEND_FROM_EMAIL=${cleanEmail}`)
+  content.replace(/RESEND_FROM_EMAIL=.*/, `RESEND_FROM_EMAIL=${cleanEmail}`),
 );
 
 console.log(`\nBootstrapped brand "${name}" (${slug}) -> ${cleanDomain}`);
 console.log("Next steps:");
 console.log("  1. Copy .env.example to .env.local and add your Supabase / Stripe / LLM keys.");
-console.log("  2. Run supabase/migrations/20250101000000_init.sql (or supabase/schema.sql) in Supabase SQL Editor.");
+console.log(
+  "  2. Run supabase/migrations/20250101000000_init.sql (or supabase/schema.sql) in Supabase SQL Editor.",
+);
 console.log("  3. Run `pnpm verify` to confirm types, tests, and production build.");

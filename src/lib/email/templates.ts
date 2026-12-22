@@ -17,9 +17,7 @@ function wrapEmailLayout(params: {
   footerNote?: string;
 }): string {
   const brand = escapeHtml(siteConfig.brand.name);
-  const letter = escapeHtml(
-    siteConfig.brand.icon.letter || siteConfig.brand.name.slice(0, 1)
-  );
+  const letter = escapeHtml(siteConfig.brand.icon.letter || siteConfig.brand.name.slice(0, 1));
   const ctaBlock =
     params.ctaLabel && params.ctaUrl
       ? `<div style="margin:28px 0 8px;">
@@ -57,7 +55,7 @@ function wrapEmailLayout(params: {
                 <p style="margin:0;font-size:12px;line-height:1.6;color:#71717a;">
                   ${escapeHtml(
                     params.footerNote ||
-                      `${siteConfig.brand.name} · ${siteConfig.brand.domain} · Support: ${siteConfig.brand.supportEmail}`
+                      `${siteConfig.brand.name} · ${siteConfig.brand.domain} · Support: ${siteConfig.brand.supportEmail}`,
                   )}
                 </p>
               </td>
@@ -70,10 +68,11 @@ function wrapEmailLayout(params: {
 </html>`;
 }
 
-export function renderWelcomeEmail(params: {
-  locale?: "en" | "zh";
-  appUrl: string;
-}): { subject: string; html: string; text: string } {
+export function renderWelcomeEmail(params: { locale?: "en" | "zh"; appUrl: string }): {
+  subject: string;
+  html: string;
+  text: string;
+} {
   const isZh = params.locale === "zh";
   const subject = isZh
     ? `欢迎加入 ${siteConfig.brand.name}`

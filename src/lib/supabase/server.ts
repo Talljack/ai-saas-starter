@@ -20,7 +20,7 @@ export async function createServerSupabaseClient(): Promise<SupabaseClient | nul
             name: string;
             value: string;
             options?: Record<string, unknown>;
-          }>
+          }>,
         ) {
           try {
             cookiesToSet.forEach(({ name, value, options }) => {
@@ -31,7 +31,7 @@ export async function createServerSupabaseClient(): Promise<SupabaseClient | nul
           }
         },
       },
-    }
+    },
   );
 }
 

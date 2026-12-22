@@ -39,7 +39,7 @@ export function AgentSearchPanel({
   const { user, refreshCredits } = useAuth();
 
   const [query, setQuery] = useState(
-    initialQuery || siteConfig.agentSearch.sampleQueries[locale][0]
+    initialQuery || siteConfig.agentSearch.sampleQueries[locale][0],
   );
   const [running, setRunning] = useState(false);
   const [steps, setSteps] = useState<StepItem[]>([]);
@@ -272,9 +272,7 @@ export function AgentSearchPanel({
               <span className="font-semibold text-[var(--text-primary)]">
                 {isZh ? "Agent 推理与检索链路" : "Agent Reasoning Trace"}
               </span>
-              {latencyMs !== null && (
-                <span className="font-mono tabular-nums">{latencyMs}ms</span>
-              )}
+              {latencyMs !== null && <span className="font-mono tabular-nums">{latencyMs}ms</span>}
             </div>
             <div className="space-y-2">
               {steps.map((s, idx) => {

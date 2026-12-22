@@ -1,7 +1,7 @@
 import { createAnthropic } from "@ai-sdk/anthropic";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { createOpenAI } from "@ai-sdk/openai";
-import type { LanguageModelV1 } from "ai";
+import type { LanguageModel } from "ai";
 import type { AiPreset } from "../../config/site.ts";
 
 export type ProviderName = "openai" | "anthropic" | "google" | "demo";
@@ -9,7 +9,7 @@ export type ProviderName = "openai" | "anthropic" | "google" | "demo";
 export interface ResolvedAiModel {
   provider: ProviderName;
   modelId: string;
-  model: LanguageModelV1 | null;
+  model: LanguageModel | null;
 }
 
 export function resolveAiModel(): ResolvedAiModel {
@@ -19,7 +19,7 @@ export function resolveAiModel(): ResolvedAiModel {
     const apiKey = process.env.OPENAI_API_KEY?.trim();
     if (!apiKey) return null;
     const baseURL = process.env.OPENAI_BASE_URL?.trim() || undefined;
-    const modelId = process.env.OPENAI_MODEL?.trim() || "gpt-4o-mini";
+    const modelId = process.env.OPENAI_MODEL?.trim() || "gpt-5-mini";
     const openai = createOpenAI({ apiKey, baseURL });
     return { provider: "openai", modelId, model: openai(modelId) };
   };
@@ -27,7 +27,7 @@ export function resolveAiModel(): ResolvedAiModel {
   const tryAnthropic = (): ResolvedAiModel | null => {
     const apiKey = process.env.ANTHROPIC_API_KEY?.trim();
     if (!apiKey) return null;
-    const modelId = process.env.ANTHROPIC_MODEL?.trim() || "claude-3-5-sonnet-latest";
+    const modelId = process.env.ANTHROPIC_MODEL?.trim() || "claude-sonnet-4-5";
     const anthropic = createAnthropic({ apiKey });
     return { provider: "anthropic", modelId, model: anthropic(modelId) };
   };
@@ -35,7 +35,7 @@ export function resolveAiModel(): ResolvedAiModel {
   const tryGoogle = (): ResolvedAiModel | null => {
     const apiKey = process.env.GOOGLE_GENERATIVE_AI_API_KEY?.trim();
     if (!apiKey) return null;
-    const modelId = process.env.GOOGLE_MODEL?.trim() || "gemini-2.0-flash";
+    const modelId = process.env.GOOGLE_MODEL?.trim() || "gemini-2.5-flash";
     const google = createGoogleGenerativeAI({ apiKey });
     return { provider: "google", modelId, model: google(modelId) };
   };
@@ -83,7 +83,7 @@ export function buildDemoResponse(preset: AiPreset, prompt: string): string {
           "",
           "alter table public.webhook_deliveries enable row level security;",
           "",
-          "create policy \"owner_read_only\" on public.webhook_deliveries",
+          'create policy "owner_read_only" on public.webhook_deliveries',
           "  for select using (auth.uid() = owner_id);",
           "```",
           "",
@@ -111,7 +111,7 @@ export function buildDemoResponse(preset: AiPreset, prompt: string): string {
           "",
           "alter table public.webhook_deliveries enable row level security;",
           "",
-          "create policy \"owner_read_only\" on public.webhook_deliveries",
+          'create policy "owner_read_only" on public.webhook_deliveries',
           "  for select using (auth.uid() = owner_id);",
           "```",
           "",

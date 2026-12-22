@@ -1,12 +1,8 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useState } from "react";
-import {
-  getDictionary,
-  LOCALE_COOKIE,
-  type Dictionary,
-  type Locale,
-} from "./index";
+import type React from "react";
+import { createContext, useCallback, useContext, useState } from "react";
+import { type Dictionary, getDictionary, LOCALE_COOKIE, type Locale } from "./index";
 
 interface I18nContextValue {
   locale: Locale;

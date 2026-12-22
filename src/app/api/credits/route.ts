@@ -37,9 +37,7 @@ export async function GET() {
       .maybeSingle();
     if (profile) {
       status =
-        snapshot.plan === "lifetime"
-          ? "lifetime"
-          : profile.subscription_status || "inactive";
+        snapshot.plan === "lifetime" ? "lifetime" : profile.subscription_status || "inactive";
       stripeSubscriptionId = profile.stripe_subscription_id ?? null;
       hasPortal = Boolean(profile.stripe_customer_id);
     }
