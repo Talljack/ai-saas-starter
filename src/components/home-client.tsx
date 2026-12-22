@@ -168,9 +168,11 @@ export function HomeClient() {
       </div>
 
       {/* Interactive Revenue & Token Margin Calculator */}
-      <div className="border-t border-[var(--border-hairline)]">
-        <RoiCalculator />
-      </div>
+      {siteConfig.features.roiCalculator && (
+        <div className="border-t border-[var(--border-hairline)]">
+          <RoiCalculator />
+        </div>
+      )}
 
       {/* 3-Step Activation Workflow */}
       <section className="border-y border-[var(--border-hairline)] bg-[var(--bg-surface)]">
@@ -228,12 +230,14 @@ export function HomeClient() {
       </section>
 
       {/* Pricing (with Rotating Border Beam + Comparison Matrix) */}
-      <PricingSection />
+      {siteConfig.billing.enabled && <PricingSection />}
 
       {/* 2-Row Opposite-Direction Founder Testimonials Marquee */}
-      <div className="border-t border-[var(--border-hairline)]">
-        <TestimonialsMarquee />
-      </div>
+      {siteConfig.features.testimonials && (
+        <div className="border-t border-[var(--border-hairline)]">
+          <TestimonialsMarquee />
+        </div>
+      )}
 
       {/* FAQ */}
       <div className="border-t border-[var(--border-hairline)]">
@@ -241,7 +245,7 @@ export function HomeClient() {
       </div>
 
       {/* Owned Audience Capture */}
-      <NewsletterSection />
+      {siteConfig.features.newsletter && <NewsletterSection />}
     </div>
   );
 }

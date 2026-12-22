@@ -2,6 +2,7 @@
 
 import { Gift, ShieldCheck } from "lucide-react";
 import React, { useEffect, useState } from "react";
+import { siteConfig } from "@/config/site";
 import { useI18n } from "@/lib/i18n/provider";
 import { formatDateTime, formatUsd } from "@/lib/utils";
 
@@ -141,6 +142,32 @@ export default function AdminPage() {
               </p>
             </div>
           </div>
+
+          {/* Active Config & Feature Flags Matrix */}
+          <section className="mt-8 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[var(--border-hairline)]">
+              <h2 className="text-base font-bold text-[var(--text-primary)]">
+                {isZh ? "当前全局配置项 (src/config/site.ts)" : "Active SaaS Config (src/config/site.ts)"}
+              </h2>
+              <span className="font-mono text-xs text-[var(--text-secondary)]">
+                billing: {siteConfig.billing.provider} · theme: {siteConfig.theme.defaultMode} · i18n: {siteConfig.i18n.locales.join("/")}
+              </span>
+            </div>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {Object.entries(siteConfig.features).map(([flag, enabled]) => (
+                <span
+                  key={flag}
+                  className={
+                    enabled
+                      ? "rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 font-mono text-xs text-emerald-600 dark:text-emerald-400"
+                      : "rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2.5 py-1 font-mono text-xs text-[var(--text-secondary)] line-through"
+                  }
+                >
+                  {flag}: {enabled ? "on" : "off"}
+                </span>
+              ))}
+            </div>
+          </section>
 
           <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
             <section className="overflow-x-auto rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]">

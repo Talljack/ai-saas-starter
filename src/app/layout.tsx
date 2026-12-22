@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
 import React from "react";
+import { AnalyticsScripts } from "@/components/analytics-scripts";
 import { Footer } from "@/components/footer";
 import { Navbar } from "@/components/navbar";
 import { AppProviders } from "@/components/providers";
@@ -94,6 +95,7 @@ export default async function RootLayout({
           <main className="flex-1 min-w-0">{children}</main>
           <Footer />
         </AppProviders>
+        <AnalyticsScripts />
       </body>
     </html>
   );

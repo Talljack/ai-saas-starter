@@ -10,6 +10,7 @@ import { ThemeProvider } from "@/lib/theme/provider";
 const AuthModal = dynamic(() => import("./auth-modal"), { ssr: false });
 const CommandPalette = dynamic(() => import("./command-palette"), { ssr: false });
 const FloatingAgentChat = dynamic(() => import("./floating-agent-chat"), { ssr: false });
+const CookieBanner = dynamic(() => import("./cookie-banner"), { ssr: false });
 
 export function AppProviders({
   initialLocale,
@@ -26,6 +27,7 @@ export function AppProviders({
           <AuthModal />
           <CommandPalette />
           <FloatingAgentChat />
+          <CookieBanner />
         </AuthProvider>
       </I18nProvider>
     </ThemeProvider>

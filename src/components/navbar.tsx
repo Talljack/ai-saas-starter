@@ -12,6 +12,7 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React, { useEffect, useState } from "react";
+import { BrandMark } from "@/components/brand-mark";
 import { siteConfig } from "@/config/site";
 import { openAuthModal, openCommandPalette } from "@/lib/auth/events";
 import { useAuth } from "@/lib/auth/provider";
@@ -39,11 +40,11 @@ export function Navbar() {
   }, [pathname]);
 
   const navItems = [
-    { href: "/app", label: dict.nav.studio },
+    ...(siteConfig.features.aiStudio ? [{ href: "/app", label: dict.nav.studio }] : []),
     ...(siteConfig.features.agentSearch
       ? [{ href: "/search", label: locale === "zh" ? "Agent 搜索" : "Search" }]
       : []),
-    { href: "/pricing", label: dict.nav.pricing },
+    ...(siteConfig.billing.enabled ? [{ href: "/pricing", label: dict.nav.pricing }] : []),
     { href: "/#faq", label: dict.nav.faq },
   ];
 
@@ -62,12 +63,7 @@ export function Navbar() {
             href="/"
             className="flex items-center gap-2.5 text-lg font-extrabold tracking-tight text-[var(--text-primary)] whitespace-nowrap shrink-0"
           >
-            <span
-              aria-hidden="true"
-              className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--cta-bg)] text-[var(--cta-text)] text-sm font-bold"
-            >
-              {siteConfig.brand.name.slice(0, 1)}
-            </span>
+            <BrandMark />
             <span>{siteConfig.brand.name}</span>
           </Link>
 
@@ -106,48 +102,53 @@ export function Navbar() {
             <Command className="h-4 w-4" />
           </button>
 
-          <button
-            type="button"
-            onClick={toggleLocale}
-            aria-label={dict.nav.toggleLang}
-            title={locale === "en" ? "切换到中文" : "Switch to English"}
-            className="inline-flex h-9 items-center justify-center gap-1 rounded-lg px-2 text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] whitespace-nowrap shrink-0 transition-colors duration-150"
-          >
-            <Globe className="h-4 w-4" />
-            <span className="hidden sm:inline">{locale === "en" ? "中文" : "EN"}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={dict.nav.toggleTheme}
-            title={dict.nav.toggleTheme}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] transition-colors duration-150"
-          >
-            {theme === "dark" ? (
-              <Sun className="h-4 w-4" />
-            ) : (
-              <Moon className="h-4 w-4" />
-            )}
-          </button>
-
-          {user ? (
-            <Link
-              href="/dashboard"
-              className="hidden md:inline-flex h-9 items-center gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 text-sm font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)] whitespace-nowrap shrink-0 transition-colors duration-150"
-            >
-              <User className="h-4 w-4 text-[var(--accent)]" />
-              <span className="tabular-nums">{user.credits}</span>
-            </Link>
-          ) : (
+          {siteConfig.i18n.enabled && (
             <button
               type="button"
-              onClick={() => openAuthModal()}
-              className="hidden md:inline-flex h-9 items-center justify-center rounded-lg bg-[var(--cta-bg)] px-4 text-sm font-semibold text-[var(--cta-text)] hover:bg-[var(--cta-hover)] whitespace-nowrap shrink-0 transition-colors duration-150"
+              onClick={toggleLocale}
+              aria-label={dict.nav.toggleLang}
+              title={locale === "en" ? "切换到中文" : "Switch to English"}
+              className="inline-flex h-9 items-center justify-center gap-1 rounded-lg px-2 text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] whitespace-nowrap shrink-0 transition-colors duration-150"
             >
-              {dict.nav.startFree}
+              <Globe className="h-4 w-4" />
+              <span className="hidden sm:inline">{locale === "en" ? "中文" : "EN"}</span>
             </button>
           )}
+
+          {siteConfig.theme.allowToggle && (
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={dict.nav.toggleTheme}
+              title={dict.nav.toggleTheme}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] transition-colors duration-150"
+            >
+              {theme === "dark" ? (
+                <Sun className="h-4 w-4" />
+              ) : (
+                <Moon className="h-4 w-4" />
+              )}
+            </button>
+          )}
+
+          {siteConfig.auth.enabled &&
+            (user ? (
+              <Link
+                href="/dashboard"
+                className="hidden md:inline-flex h-9 items-center gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 text-sm font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)] whitespace-nowrap shrink-0 transition-colors duration-150"
+              >
+                <User className="h-4 w-4 text-[var(--accent)]" />
+                <span className="tabular-nums">{user.credits}</span>
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={() => openAuthModal()}
+                className="hidden md:inline-flex h-9 items-center justify-center rounded-lg bg-[var(--cta-bg)] px-4 text-sm font-semibold text-[var(--cta-text)] hover:bg-[var(--cta-hover)] whitespace-nowrap shrink-0 transition-colors duration-150"
+              >
+                {dict.nav.startFree}
+              </button>
+            ))}
 
           <button
             type="button"

@@ -1,5 +1,6 @@
 export type PlanId = "free" | "pro" | "lifetime";
 export type SkuId = "monthly" | "yearly" | "lifetime" | "credits_500";
+export type PaymentProvider = "stripe" | "creem" | "lemonsqueezy";
 
 export interface SkuDefinition {
   id: SkuId;
@@ -25,7 +26,18 @@ export interface AiPreset {
   samplePrompt: { en: string; zh: string };
 }
 
+export interface ChangelogEntry {
+  version: string;
+  date: string;
+  title: { en: string; zh: string };
+  highlights: { en: string[]; zh: string[] };
+}
+
 export const siteConfig = {
+  /**
+   * 1. Brand Identity & Icon Config
+   * Switch `icon.type` between "letter" (monogram), "image" (custom logo URL in /public), or "svg".
+   */
   brand: {
     name: "AetherKit",
     slug: "ai-saas-starter",
@@ -33,17 +45,91 @@ export const siteConfig = {
     supportEmail: "support@aetherkit.dev",
     twitterHandle: "@aetherkit",
     githubRepo: "https://github.com/talljack/ai-saas-starter",
+    icon: {
+      type: "letter" as "letter" | "image",
+      letter: "A",
+      imageUrl: "/images/logo.png",
+    },
   },
+
   /**
-   * Optional feature flags — toggle any module on/off in one place.
+   * 2. Theme & Multi-Language (i18n) Config
+   */
+  theme: {
+    defaultMode: "dark" as "dark" | "light" | "system",
+    allowToggle: true,
+  },
+  i18n: {
+    enabled: true,
+    defaultLocale: "en" as "en" | "zh",
+    locales: ["en", "zh"] as const,
+  },
+
+  /**
+   * 3. Authentication Providers Config
+   * Toggle any login method on/off; AuthModal & /login adapt automatically.
+   */
+  auth: {
+    enabled: true,
+    providers: {
+      google: true,
+      github: true,
+      emailMagicLink: true,
+      emailPassword: true,
+    },
+    demoModeFallback: true,
+  },
+
+  /**
+   * 4. Billing & Payments Config
+   */
+  billing: {
+    enabled: true,
+    provider: "stripe" as PaymentProvider,
+    currency: "usd" as const,
+    refundGuaranteeDays: 7,
+    allowPromotionCodes: true,
+  },
+
+  /**
+   * 5. Analytics & Monitoring Config
+   * Leave env vars blank to keep zero third-party scripts loaded.
+   */
+  monitoring: {
+    healthCheckEnabled: true,
+    clientErrorReporting: true,
+    structuredLogs: true,
+    plausibleDomain: process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN || "",
+    gaMeasurementId: process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "",
+  },
+
+  /**
+   * 6. Modular Feature Flags — turn any SaaS subsystem on/off in 1 boolean
    */
   features: {
+    aiStudio: true,
     agentSearch: true,
     floatingAgentChat: true,
     apiKeys: true,
     storageUploads: true,
     adminConsole: true,
     newsletter: true,
+    roiCalculator: true,
+    testimonials: true,
+    changelog: true,
+    feedbackWidget: true,
+    cookieConsent: true,
+  },
+
+  /**
+   * 7. Quotas & Agent Search Settings
+   */
+  quotas: {
+    guestDailyLimit: 2,
+    freeDailyLimit: 10,
+    proDailyLimit: 100,
+    signupBonusCredits: 50,
+    maxPromptLength: 4000,
   },
   agentSearch: {
     creditCost: 2,
@@ -61,13 +147,10 @@ export const siteConfig = {
       ],
     },
   },
-  quotas: {
-    guestDailyLimit: 2,
-    freeDailyLimit: 10,
-    proDailyLimit: 100,
-    signupBonusCredits: 50,
-    maxPromptLength: 4000,
-  },
+
+  /**
+   * 8. Pricing SKUs (Single Source of Truth for UI + Server Checkout + Webhooks)
+   */
   skus: {
     monthly: {
       id: "monthly",
@@ -108,6 +191,10 @@ export const siteConfig = {
       envPriceKey: "STRIPE_PRICE_CREDITS_500",
     },
   } satisfies Record<SkuId, SkuDefinition>,
+
+  /**
+   * 9. Built-in AI Workflow Presets
+   */
   presets: [
     {
       id: "saas-copy",
@@ -173,6 +260,50 @@ export const siteConfig = {
       },
     },
   ] satisfies AiPreset[],
+
+  /**
+   * 10. Public Changelog Entries (shown at /changelog when features.changelog = true)
+   */
+  changelog: [
+    {
+      version: "v1.3.0",
+      date: "2026-12-22",
+      title: {
+        en: "Config-Driven Architecture, Observability & Floating Agent",
+        zh: "全量配置化架构、监控容错与右下角悬浮 Agent",
+      },
+      highlights: {
+        en: [
+          "Centralized toggles for brand icons, theme, i18n, auth providers, billing, monitoring, and AI modules in site.ts",
+          "Added global floating Agent Chat widget with multi-turn streaming and live search toggle",
+          "Added branded Error Boundaries, structured logger, Plausible/GA analytics hook, Feedback API, and Cookie banner",
+        ],
+        zh: [
+          "在 site.ts 集中管理品牌图标、主题、多语言、登录方式、支付、监控与所有功能模块开关",
+          "新增全局右下角悬浮 Agent Chat，支持多轮流式对话与一键联网检索",
+          "补齐全局 Error Boundary、结构化日志、Plausible/GA 统计、用户反馈接口与 Cookie 合规条",
+        ],
+      },
+    },
+    {
+      version: "v1.2.0",
+      date: "2026-12-22",
+      title: {
+        en: "Optional Agent Search & Full-Stack Supabase Suite",
+        zh: "可选 Agent 联网搜索与完整 Supabase 全栈套件",
+      },
+      highlights: {
+        en: [
+          "Multi-step Agent Search (/search) with query decomposition, Tavily retrieval, inline citations, and follow-ups",
+          "Versioned Supabase migrations, Realtime credit sync, Storage uploads, personal API keys (/api/v1/generate), and Admin Console",
+        ],
+        zh: [
+          "新增多步 Agent 联网搜索 (/search)，支持拆解检索、Tavily 接入、内联引用与继续追问",
+          "补齐 Supabase 版本化迁移、Realtime 实时积分同步、Storage 文件上传、个人 API 密钥与 Admin 后台",
+        ],
+      },
+    },
+  ] satisfies ChangelogEntry[],
 } as const;
 
 export function getSku(sku: string): SkuDefinition | null {

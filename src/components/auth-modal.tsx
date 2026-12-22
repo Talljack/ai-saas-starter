@@ -2,6 +2,7 @@
 
 import { KeyRound, Mail, X } from "lucide-react";
 import React, { useEffect, useState } from "react";
+import { siteConfig } from "@/config/site";
 import { OPEN_AUTH_EVENT, type OpenAuthDetail } from "@/lib/auth/events";
 import { useAuth } from "@/lib/auth/provider";
 import { useI18n } from "@/lib/i18n/provider";
@@ -150,7 +151,7 @@ export default function AuthModal() {
         )}
 
         <div className="mt-6 space-y-2.5">
-          {!supabaseEnabled && (
+          {!supabaseEnabled && siteConfig.auth.demoModeFallback && (
             <button
               type="button"
               onClick={() => {
@@ -163,21 +164,25 @@ export default function AuthModal() {
             </button>
           )}
 
-          <button
-            type="button"
-            onClick={() => handleOAuth("google")}
-            className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors duration-150"
-          >
-            {dict.auth.continueGoogle}
-          </button>
+          {siteConfig.auth.providers.google && (
+            <button
+              type="button"
+              onClick={() => handleOAuth("google")}
+              className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors duration-150"
+            >
+              {dict.auth.continueGoogle}
+            </button>
+          )}
 
-          <button
-            type="button"
-            onClick={() => handleOAuth("github")}
-            className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors duration-150"
-          >
-            {dict.auth.continueGithub}
-          </button>
+          {siteConfig.auth.providers.github && (
+            <button
+              type="button"
+              onClick={() => handleOAuth("github")}
+              className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors duration-150"
+            >
+              {dict.auth.continueGithub}
+            </button>
+          )}
         </div>
 
         <div className="my-5 flex items-center gap-3 text-xs text-[var(--text-secondary)]">

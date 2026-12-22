@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import React from "react";
+import { BrandMark } from "@/components/brand-mark";
 import { siteConfig } from "@/config/site";
 import { useI18n } from "@/lib/i18n/provider";
 
@@ -18,12 +19,7 @@ export function Footer() {
               href="/"
               className="inline-flex items-center gap-2 text-base font-bold tracking-tight text-[var(--text-primary)]"
             >
-              <span
-                aria-hidden="true"
-                className="flex h-6 w-6 items-center justify-center rounded-md bg-[var(--cta-bg)] text-[var(--cta-text)] text-xs font-bold"
-              >
-                {siteConfig.brand.name.slice(0, 1)}
-              </span>
+              <BrandMark size="sm" />
               <span>{siteConfig.brand.name}</span>
             </Link>
             <p className="text-sm leading-relaxed text-[var(--text-secondary)] max-w-xs">
@@ -64,6 +60,13 @@ export function Footer() {
                   {dict.nav.faq}
                 </Link>
               </li>
+              {siteConfig.features.changelog && (
+                <li>
+                  <Link href="/changelog" className="hover:text-[var(--text-primary)] transition-colors">
+                    Changelog
+                  </Link>
+                </li>
+              )}
               <li>
                 <Link href="/api/health" className="hover:text-[var(--text-primary)] transition-colors">
                   {dict.footer.health}
