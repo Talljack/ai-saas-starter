@@ -39,6 +39,7 @@ export const siteConfig = {
    */
   features: {
     agentSearch: true,
+    floatingAgentChat: true,
     apiKeys: true,
     storageUploads: true,
     adminConsole: true,
