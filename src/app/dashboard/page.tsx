@@ -1,17 +1,39 @@
 "use client";
 
-import { Download, ExternalLink, LogOut, Trash2 } from "lucide-react";
+import {
+  Check,
+  Copy,
+  Download,
+  ExternalLink,
+  KeyRound,
+  LogOut,
+  Plus,
+  Shield,
+  Trash2,
+  Upload,
+} from "lucide-react";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
 import { openAuthModal } from "@/lib/auth/events";
 import { useAuth } from "@/lib/auth/provider";
 import type { LedgerEntry } from "@/lib/credits/ledger";
 import { useI18n } from "@/lib/i18n/provider";
+import type { ApiKeySummary } from "@/lib/supabase/api-keys";
 import { formatDateTime } from "@/lib/utils";
+
+interface UploadedFileItem {
+  id: string;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  createdAt: string;
+}
 
 export default function DashboardPage() {
   const { dict, locale } = useI18n();
   const { user, supabaseEnabled, signOut } = useAuth();
+  const isZh = locale === "zh";
+
   const [ledger, setLedger] = useState<LedgerEntry[]>([]);
   const [balance, setBalance] = useState<number>(0);
   const [plan, setPlan] = useState<string>("free");
@@ -20,23 +42,48 @@ export default function DashboardPage() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [busy, setBusy] = useState(false);
 
+  // Scoped API Keys state
+  const [apiKeys, setApiKeys] = useState<ApiKeySummary[]>([]);
+  const [newKeyName, setNewKeyName] = useState("");
+  const [freshPlaintextKey, setFreshPlaintextKey] = useState<string | null>(null);
+  const [copiedKey, setCopiedKey] = useState(false);
+
+  // Supabase Storage Uploads state
+  const [files, setFiles] = useState<UploadedFileItem[]>([]);
+  const [uploading, setUploading] = useState(false);
+
   useEffect(() => {
     let active = true;
-    async function fetchLedger() {
+    async function loadAll() {
       try {
-        const res = await fetch("/api/credits", { cache: "no-store" });
-        if (!res.ok) return;
-        const data = await res.json();
+        const [creditsRes, keysRes, filesRes] = await Promise.all([
+          fetch("/api/credits", { cache: "no-store" }),
+          fetch("/api/keys", { cache: "no-store" }),
+          fetch("/api/storage/upload", { cache: "no-store" }),
+        ]);
+
         if (!active) return;
-        setLedger(data.ledger ?? []);
-        setBalance(data.balance ?? 0);
-        setPlan(data.plan ?? "free");
-        setMode(data.mode ?? "demo");
+
+        if (creditsRes.ok) {
+          const data = await creditsRes.json();
+          setLedger(data.ledger ?? []);
+          setBalance(data.balance ?? 0);
+          setPlan(data.plan ?? "free");
+          setMode(data.mode ?? "demo");
+        }
+        if (keysRes.ok) {
+          const kdata = await keysRes.json();
+          setApiKeys(kdata.keys ?? []);
+        }
+        if (filesRes.ok) {
+          const fdata = await filesRes.json();
+          setFiles(fdata.files ?? []);
+        }
       } catch {
-        // ignore
+        // ignore transient errors
       }
     }
-    fetchLedger();
+    loadAll();
     return () => {
       active = false;
     };
@@ -82,6 +129,62 @@ export default function DashboardPage() {
     }
   };
 
+  const handleCreateKey = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newKeyName.trim()) return;
+    setStatusMessage(null);
+    const res = await fetch("/api/keys", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: newKeyName.trim() }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      setStatusMessage(data.error || "Failed to create API key.");
+      return;
+    }
+    setApiKeys((prev) => [data.key, ...prev]);
+    setFreshPlaintextKey(data.plaintext);
+    setNewKeyName("");
+  };
+
+  const handleRevokeKey = async (id: string) => {
+    const res = await fetch("/api/keys", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id }),
+    });
+    if (res.ok) {
+      setApiKeys((prev) => prev.filter((k) => k.id !== id));
+    }
+  };
+
+  const handleUploadFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const selected = e.target.files?.[0];
+    if (!selected) return;
+    setUploading(true);
+    setStatusMessage(null);
+    try {
+      const formData = new FormData();
+      formData.append("file", selected);
+      const res = await fetch("/api/storage/upload", {
+        method: "POST",
+        body: formData,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setStatusMessage(data.error || "Upload failed.");
+        return;
+      }
+      if (data.file) {
+        setFiles((prev) => [data.file, ...prev]);
+      }
+    } finally {
+      setUploading(false);
+      e.target.value = "";
+    }
+  };
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
       <div className="flex flex-col gap-4 pb-6 sm:flex-row sm:items-end sm:justify-between">
@@ -95,6 +198,14 @@ export default function DashboardPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          <Link
+            href="/admin"
+            className="inline-flex h-10 items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] whitespace-nowrap shrink-0"
+          >
+            <Shield className="h-4 w-4 text-[var(--accent)]" />
+            <span>{isZh ? "管理后台" : "Admin"}</span>
+          </Link>
+
           {user ? (
             <button
               type="button"
@@ -193,6 +304,152 @@ export default function DashboardPage() {
         </button>
       </div>
 
+      {/* Supabase API Keys + Storage Uploads Grid */}
+      <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-2">
+        {/* Scoped API Keys */}
+        <section className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6">
+          <div className="flex items-center gap-2 text-[var(--text-primary)]">
+            <KeyRound className="h-4 w-4 text-[var(--accent)]" />
+            <h2 className="text-lg font-bold">
+              {isZh ? "个人 API 密钥 (/api/v1/generate)" : "Personal API Keys (/api/v1/generate)"}
+            </h2>
+          </div>
+
+          <form onSubmit={handleCreateKey} className="mt-4 flex gap-2">
+            <input
+              type="text"
+              required
+              value={newKeyName}
+              onChange={(e) => setNewKeyName(e.target.value)}
+              placeholder={isZh ? "密钥备注（如 Production CLI）" : "Key label (e.g. Production CLI)"}
+              className="h-10 flex-1 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+            />
+            <button
+              type="submit"
+              className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[var(--accent)] px-3.5 text-sm font-semibold text-white hover:bg-[var(--accent-hover)] whitespace-nowrap shrink-0"
+            >
+              <Plus className="h-4 w-4" />
+              <span>{isZh ? "生成" : "Create"}</span>
+            </button>
+          </form>
+
+          {freshPlaintextKey && (
+            <div className="mt-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-xs">
+              <p className="font-semibold text-emerald-700 dark:text-emerald-300">
+                {isZh ? "仅展示一次，请立即复制保存：" : "Shown once. Copy and store securely:"}
+              </p>
+              <div className="mt-2 flex items-center justify-between gap-2">
+                <code className="overflow-x-auto font-mono text-[var(--text-primary)]">
+                  {freshPlaintextKey}
+                </code>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await navigator.clipboard.writeText(freshPlaintextKey);
+                    setCopiedKey(true);
+                    setTimeout(() => setCopiedKey(false), 1600);
+                  }}
+                  aria-label="Copy API key"
+                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg hover:bg-[var(--bg-subtle)]"
+                >
+                  {copiedKey ? (
+                    <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                  ) : (
+                    <Copy className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
+            </div>
+          )}
+
+          <div className="mt-4 divide-y divide-[var(--border-hairline)]">
+            {apiKeys.length === 0 ? (
+              <p className="py-4 text-sm text-[var(--text-secondary)]">
+                {isZh ? "暂无已签发的 API 密钥。" : "No active API keys yet."}
+              </p>
+            ) : (
+              apiKeys.map((k) => (
+                <div
+                  key={k.id}
+                  className="flex items-center justify-between gap-3 py-3 text-sm"
+                >
+                  <div className="min-w-0">
+                    <p className="font-medium text-[var(--text-primary)] truncate">
+                      {k.name}
+                    </p>
+                    <p className="font-mono text-xs text-[var(--text-secondary)]">
+                      {k.keyPrefix}••••
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleRevokeKey(k.id)}
+                    aria-label="Revoke key"
+                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-red-500/10 hover:text-red-500"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
+        </section>
+
+        {/* Supabase Storage File Vault */}
+        <section className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-[var(--text-primary)]">
+              <Upload className="h-4 w-4 text-[var(--accent)]" />
+              <h2 className="text-lg font-bold">
+                {isZh ? "Supabase Storage 文件库" : "Supabase Storage Uploads"}
+              </h2>
+            </div>
+
+            <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] whitespace-nowrap shrink-0">
+              <Upload className="h-3.5 w-3.5" />
+              <span>{uploading ? "..." : isZh ? "上传文件" : "Upload"}</span>
+              <input
+                type="file"
+                accept=".png,.jpg,.jpeg,.webp,.pdf,.txt,.md"
+                onChange={handleUploadFile}
+                className="sr-only"
+              />
+            </label>
+          </div>
+
+          <p className="mt-2 text-xs text-[var(--text-secondary)]">
+            {isZh
+              ? "自动按用户目录隔离写入 uploads 存储桶（支持 PNG/JPG/WebP/PDF/TXT/MD，单文件 ≤ 5MB）。"
+              : "Owner-isolated folder uploads to Supabase Storage bucket 'uploads' (max 5 MB)."}
+          </p>
+
+          <div className="mt-4 divide-y divide-[var(--border-hairline)]">
+            {files.length === 0 ? (
+              <p className="py-4 text-sm text-[var(--text-secondary)]">
+                {isZh ? "暂未上传文件。" : "No files uploaded yet."}
+              </p>
+            ) : (
+              files.map((f) => (
+                <div
+                  key={f.id}
+                  className="flex items-center justify-between gap-3 py-3 text-sm"
+                >
+                  <div className="min-w-0">
+                    <p className="font-medium text-[var(--text-primary)] truncate">
+                      {f.fileName}
+                    </p>
+                    <p className="text-xs text-[var(--text-secondary)]">
+                      {Math.max(1, Math.round(f.sizeBytes / 1024))} KB ·{" "}
+                      {formatDateTime(f.createdAt, locale)}
+                    </p>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </section>
+      </div>
+
       {/* Credit Ledger Table */}
       <section className="mt-10">
         <h2 className="pb-4 text-lg font-bold text-[var(--text-primary)]">
@@ -258,7 +515,7 @@ export default function DashboardPage() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="delete-dialog-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 sm:p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 sm:p-4 backdrop-blur-xs"
         >
           <div className="w-full max-w-md max-h-[85vh] overflow-y-auto rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 shadow-2xl">
             <h3

@@ -117,9 +117,37 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       loadUser();
     });
 
+    // Live Supabase Realtime sync for credit_balance & plan updates
+    const realtimeChannel = supabase
+      .channel("profile-live-sync")
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "profiles" },
+        (payload) => {
+          const updated = payload.new as {
+            id?: string;
+            credit_balance?: number;
+            plan?: PlanId;
+          };
+          setUser((prev) => {
+            if (!prev || prev.id !== updated.id) return prev;
+            return {
+              ...prev,
+              credits:
+                typeof updated.credit_balance === "number"
+                  ? updated.credit_balance
+                  : prev.credits,
+              plan: updated.plan ?? prev.plan,
+            };
+          });
+        }
+      )
+      .subscribe();
+
     return () => {
       active = false;
       subscription.unsubscribe();
+      void supabase.removeChannel(realtimeChannel);
     };
   }, []);
 

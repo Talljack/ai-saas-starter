@@ -4,17 +4,19 @@ import { ArrowRight, Check, Copy } from "lucide-react";
 import Link from "next/link";
 import React, { useState } from "react";
 import { ArchitectureTabs } from "@/components/architecture-tabs";
+import { BentoShowcase } from "@/components/bento-showcase";
 import { FaqSection } from "@/components/faq-section";
 import { LiveWorkbench } from "@/components/live-workbench";
 import { NewsletterSection } from "@/components/newsletter-section";
 import { PricingSection } from "@/components/pricing-section";
+import { StackMarquee } from "@/components/stack-marquee";
 import { useI18n } from "@/lib/i18n/provider";
 
 const BOOTSTRAP_CMD =
   "pnpm bootstrap -- --name AcmeAI --domain https://acmeai.dev --email support@acmeai.dev";
 
 export function HomeClient() {
-  const { dict } = useI18n();
+  const { dict, locale } = useI18n();
   const [copiedCli, setCopiedCli] = useState(false);
 
   const handleCopyCli = async () => {
@@ -29,12 +31,38 @@ export function HomeClient() {
 
   return (
     <div>
-      {/* Hero: Centered Monumental Headline + Wide Interactive AI Workbench */}
-      <section className="hero-backdrop pt-12 pb-16 sm:pt-20 sm:pb-24">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      {/* Atmospheric Hero: Architectural Grid + Dual Aurora Orbs + Monumental Headline + Luminous Workbench */}
+      <section className="relative overflow-hidden pt-12 pb-16 sm:pt-20 sm:pb-24">
+        <div
+          aria-hidden="true"
+          className="hero-grid pointer-events-none absolute inset-0"
+        />
+        <div
+          aria-hidden="true"
+          className="aurora-orb-primary pointer-events-none absolute -top-28 left-1/2 h-[420px] w-[760px] -translate-x-1/2 rounded-full"
+        />
+        <div
+          aria-hidden="true"
+          className="aurora-orb-secondary pointer-events-none absolute top-40 right-1/4 h-[320px] w-[520px] rounded-full"
+        />
+
+        <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
           <div className="mx-auto max-w-4xl text-center">
-            <h1 className="text-[clamp(2.35rem,5.4vw,4.5rem)] font-extrabold leading-[1.03] tracking-[-0.035em] text-[var(--text-primary)]">
-              {dict.hero.headline}
+            <h1 className="text-[clamp(2.4rem,5.6vw,4.75rem)] font-extrabold leading-[1.02] tracking-[-0.035em] text-[var(--text-primary)]">
+              {locale === "zh" ? (
+                <>
+                  第一天上线，支付、积分与{" "}
+                  <span className="headline-gradient">流式 AI</span> 就已就绪。
+                </>
+              ) : (
+                <>
+                  Ship your AI SaaS with{" "}
+                  <span className="headline-gradient">
+                    billing, credits, and streaming
+                  </span>{" "}
+                  ready on day one.
+                </>
+              )}
             </h1>
             <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-[var(--text-secondary)] sm:text-lg">
               {dict.hero.subtitle}
@@ -42,7 +70,7 @@ export function HomeClient() {
             <div className="mt-8 flex justify-center">
               <Link
                 href="/app"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-6 text-base font-semibold text-white hover:bg-[var(--accent-hover)] transition-colors duration-150"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-6 text-base font-semibold text-white shadow-lg shadow-blue-600/25 hover:bg-[var(--accent-hover)] transition-colors duration-150"
               >
                 <span>{dict.hero.primaryCta}</span>
                 <ArrowRight className="h-4 w-4" />
@@ -50,13 +78,19 @@ export function HomeClient() {
             </div>
           </div>
 
-          <div className="mt-12 sm:mt-14">
+          <div className="mt-12 sm:mt-14 rounded-2xl workbench-glow">
             <LiveWorkbench compact />
           </div>
         </div>
       </section>
 
-      {/* Interactive Architecture Stage */}
+      {/* Infinite Tech Stack Marquee */}
+      <StackMarquee />
+
+      {/* Interactive Spotlight Bento Showcase */}
+      <BentoShowcase />
+
+      {/* Deep Architecture Code Inspector */}
       <div className="border-t border-[var(--border-hairline)]">
         <ArchitectureTabs />
       </div>

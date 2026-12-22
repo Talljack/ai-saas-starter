@@ -4,6 +4,11 @@ import { siteConfig } from "../src/config/site.ts";
 import { validatePromptInput } from "../src/lib/ai/guardrails.ts";
 import { buildDemoResponse, chunkDemoText } from "../src/lib/ai/provider.ts";
 import {
+  createUserApiKey,
+  revokeUserApiKey,
+  verifyApiKeyBearer,
+} from "../src/lib/supabase/api-keys.ts";
+import {
   checkAndConsumeGuestQuota,
   consumeUserCredits,
   getUserLedgerSnapshot,
@@ -108,4 +113,19 @@ test("demo stream chunking is 100% lossless across all presets (en & zh)", () =>
       assert.equal(rejoined, full);
     }
   }
+});
+
+test("scoped API keys mint, verify, and fail immediately after revocation", async () => {
+  const created = await createUserApiKey("demo-user", "CI Runner Key");
+  assert.ok(created.plaintext.startsWith("ak_live_"));
+
+  const valid = await verifyApiKeyBearer(created.plaintext);
+  assert.equal(valid.ok, true);
+  assert.equal(valid.userId, "demo-user");
+
+  const revoked = await revokeUserApiKey("demo-user", created.key.id);
+  assert.equal(revoked, true);
+
+  const afterRevoke = await verifyApiKeyBearer(created.plaintext);
+  assert.equal(afterRevoke.ok, false);
 });
