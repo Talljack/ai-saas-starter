@@ -72,12 +72,31 @@ export async function GET() {
           createdAt: new Date().toISOString(),
         },
       ],
+      subscriptions: [
+        {
+          id: "demo-user",
+          email: "founder@aetherkit.dev",
+          plan: "pro",
+          status: "active",
+          stripeSubscriptionId: "sub_demo_yearly",
+          updatedAt: new Date().toISOString(),
+        },
+      ],
       recentOrders: [
         {
           id: "ord-demo-01",
           sku: "yearly",
           amountCents: 5900,
           status: "paid",
+          createdAt: new Date().toISOString(),
+        },
+      ],
+      newsletterSubscribers: [
+        {
+          id: "nl-demo-01",
+          email: "founder@aetherkit.dev",
+          locale: "zh",
+          source: "homepage",
           createdAt: new Date().toISOString(),
         },
       ],
@@ -90,7 +109,9 @@ export async function GET() {
     { count: totalGenerations },
     { data: paidOrders },
     { data: recentUsers },
+    { data: subscriptions },
     { data: recentOrders },
+    { data: newsletterSubscribers },
   ] = await Promise.all([
     admin.from("profiles").select("*", { count: "exact", head: true }),
     admin
@@ -105,10 +126,21 @@ export async function GET() {
       .order("created_at", { ascending: false })
       .limit(15),
     admin
+      .from("profiles")
+      .select("id, email, plan, subscription_status, stripe_subscription_id, updated_at")
+      .in("plan", ["pro", "lifetime"])
+      .order("updated_at", { ascending: false })
+      .limit(20),
+    admin
       .from("orders")
       .select("id, sku, amount_cents, status, created_at")
       .order("created_at", { ascending: false })
       .limit(15),
+    admin
+      .from("newsletter_subscribers")
+      .select("id, email, locale, source, created_at")
+      .order("created_at", { ascending: false })
+      .limit(20),
   ]);
 
   const totalRevenueCents = (paidOrders ?? []).reduce(
@@ -132,12 +164,27 @@ export async function GET() {
       creditBalance: u.credit_balance,
       createdAt: u.created_at,
     })),
+    subscriptions: (subscriptions ?? []).map((s) => ({
+      id: s.id,
+      email: s.email,
+      plan: s.plan,
+      status: s.plan === "lifetime" ? "lifetime" : s.subscription_status || "active",
+      stripeSubscriptionId: s.stripe_subscription_id,
+      updatedAt: s.updated_at,
+    })),
     recentOrders: (recentOrders ?? []).map((o) => ({
       id: o.id,
       sku: o.sku,
       amountCents: o.amount_cents,
       status: o.status,
       createdAt: o.created_at,
+    })),
+    newsletterSubscribers: (newsletterSubscribers ?? []).map((n) => ({
+      id: n.id,
+      email: n.email,
+      locale: n.locale,
+      source: n.source,
+      createdAt: n.created_at,
     })),
   });
 }

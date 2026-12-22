@@ -3,7 +3,7 @@
 import { Gift, ShieldCheck } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { useI18n } from "@/lib/i18n/provider";
-import { formatDateTime, formatUsd } from "@/lib/utils";
+import { cn, formatDateTime, formatUsd } from "@/lib/utils";
 
 interface AdminOverviewData {
   mode: string;
@@ -21,6 +21,14 @@ interface AdminOverviewData {
     creditBalance: number;
     createdAt: string;
   }>;
+  subscriptions: Array<{
+    id: string;
+    email: string;
+    plan: string;
+    status: string;
+    stripeSubscriptionId: string | null;
+    updatedAt: string;
+  }>;
   recentOrders: Array<{
     id: string;
     sku: string;
@@ -28,12 +36,22 @@ interface AdminOverviewData {
     status: string;
     createdAt: string;
   }>;
+  newsletterSubscribers: Array<{
+    id: string;
+    email: string;
+    locale: string;
+    source: string;
+    createdAt: string;
+  }>;
 }
+
+type AdminTab = "subscriptions" | "orders" | "users" | "newsletter";
 
 export default function AdminPage() {
   const { locale } = useI18n();
   const isZh = locale === "zh";
   const [data, setData] = useState<AdminOverviewData | null>(null);
+  const [tab, setTab] = useState<AdminTab>("subscriptions");
   const [error, setError] = useState<string | null>(null);
   const [grantMsg, setGrantMsg] = useState<string | null>(null);
 
@@ -75,6 +93,13 @@ export default function AdminPage() {
     }
   };
 
+  const tabs: Array<{ id: AdminTab; label: string }> = [
+    { id: "subscriptions", label: isZh ? "用户订阅" : "Subscriptions" },
+    { id: "orders", label: isZh ? "支付订单" : "Orders" },
+    { id: "users", label: isZh ? "全部用户" : "Users" },
+    { id: "newsletter", label: isZh ? "邮件订阅" : "Newsletter" },
+  ];
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
       <div className="flex flex-wrap items-center justify-between gap-4 pb-6">
@@ -87,8 +112,8 @@ export default function AdminPage() {
           </div>
           <p className="text-base text-[var(--text-secondary)]">
             {isZh
-              ? "查看全站用户、营收订单、AI 调用量，并支持一键发放补偿积分。"
-              : "Monitor users, paid orders, AI throughput, and grant bonus credits."}
+              ? "查看全站用户订阅、支付订单、AI 调用量，并支持一键发放补偿积分。"
+              : "Monitor active subscriptions, paid orders, users, and grant bonus credits."}
           </p>
         </div>
       </div>
@@ -118,7 +143,7 @@ export default function AdminPage() {
             </div>
             <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
               <p className="text-sm text-[var(--text-secondary)]">
-                {isZh ? "付费用户" : "Paid users"}
+                {isZh ? "付费订阅用户" : "Active subscribers"}
               </p>
               <p className="mt-2 text-2xl font-bold tabular-nums text-[var(--text-primary)]">
                 {data.stats.paidUsers}
@@ -142,57 +167,82 @@ export default function AdminPage() {
             </div>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <section className="overflow-x-auto rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
-              <div className="border-b border-[var(--border-hairline)] px-5 py-4 font-bold text-[var(--text-primary)]">
-                {isZh ? "最近用户" : "Recent users"}
-              </div>
-              <table className="w-full min-w-[420px] text-left text-sm">
+          <div className="mt-8">
+            <div
+              role="tablist"
+              aria-label="Admin sections"
+              className="inline-flex overflow-x-auto rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-1"
+            >
+              {tabs.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === t.id}
+                  onClick={() => setTab(t.id)}
+                  className={cn(
+                    "rounded-lg px-4 py-2 text-sm font-medium whitespace-nowrap shrink-0 transition-colors duration-150",
+                    tab === t.id
+                      ? "bg-[var(--cta-bg)] text-[var(--cta-text)]"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  )}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <section className="mt-4 overflow-x-auto rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
+            {tab === "subscriptions" && (
+              <table className="w-full min-w-[560px] text-left text-sm">
                 <thead className="bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
                   <tr>
-                    <th className="px-4 py-2.5 font-medium">Email</th>
-                    <th className="px-4 py-2.5 font-medium">Plan</th>
-                    <th className="px-4 py-2.5 text-right font-medium">Credits</th>
-                    <th className="px-4 py-2.5 text-right font-medium">Action</th>
+                    <th className="px-4 py-3 font-medium">Email</th>
+                    <th className="px-4 py-3 font-medium">{isZh ? "方案" : "Plan"}</th>
+                    <th className="px-4 py-3 font-medium">{isZh ? "订阅状态" : "Status"}</th>
+                    <th className="px-4 py-3 font-medium">Stripe Sub ID</th>
+                    <th className="px-4 py-3 text-right font-medium">{isZh ? "更新时间" : "Updated"}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--border-hairline)]">
-                  {data.recentUsers.map((u) => (
-                    <tr key={u.id}>
-                      <td className="px-4 py-3 text-[var(--text-primary)]">{u.email}</td>
-                      <td className="px-4 py-3 capitalize text-[var(--text-secondary)]">
-                        {u.plan}
-                      </td>
-                      <td className="px-4 py-3 text-right tabular-nums text-[var(--text-primary)]">
-                        {u.creditBalance}
-                      </td>
-                      <td className="px-4 py-3 text-right">
-                        <button
-                          type="button"
-                          onClick={() => handleGrantCredits(u.id)}
-                          className="inline-flex items-center gap-1 rounded-lg bg-[var(--accent-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--accent)] hover:opacity-85 whitespace-nowrap"
-                        >
-                          <Gift className="h-3.5 w-3.5" />
-                          <span>+100</span>
-                        </button>
+                  {(data.subscriptions ?? []).length === 0 ? (
+                    <tr>
+                      <td colSpan={5} className="px-4 py-8 text-center text-[var(--text-secondary)]">
+                        {isZh ? "暂无付费订阅记录。" : "No active subscriptions yet."}
                       </td>
                     </tr>
-                  ))}
+                  ) : (
+                    data.subscriptions.map((s) => (
+                      <tr key={s.id}>
+                        <td className="px-4 py-3 text-[var(--text-primary)]">{s.email}</td>
+                        <td className="px-4 py-3 capitalize font-medium text-[var(--text-primary)]">
+                          {s.plan}
+                        </td>
+                        <td className="px-4 py-3 capitalize text-emerald-600 dark:text-emerald-400">
+                          {s.status}
+                        </td>
+                        <td className="px-4 py-3 font-mono text-xs text-[var(--text-secondary)]">
+                          {s.stripeSubscriptionId || "one-time"}
+                        </td>
+                        <td className="px-4 py-3 text-right text-xs text-[var(--text-secondary)] whitespace-nowrap">
+                          {formatDateTime(s.updatedAt, locale)}
+                        </td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
-            </section>
+            )}
 
-            <section className="overflow-x-auto rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
-              <div className="border-b border-[var(--border-hairline)] px-5 py-4 font-bold text-[var(--text-primary)]">
-                {isZh ? "最近订单" : "Recent orders"}
-              </div>
-              <table className="w-full min-w-[420px] text-left text-sm">
+            {tab === "orders" && (
+              <table className="w-full min-w-[500px] text-left text-sm">
                 <thead className="bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
                   <tr>
-                    <th className="px-4 py-2.5 font-medium">SKU</th>
-                    <th className="px-4 py-2.5 font-medium">Status</th>
-                    <th className="px-4 py-2.5 text-right font-medium">Amount</th>
-                    <th className="px-4 py-2.5 text-right font-medium">Date</th>
+                    <th className="px-4 py-3 font-medium">SKU</th>
+                    <th className="px-4 py-3 font-medium">{isZh ? "状态" : "Status"}</th>
+                    <th className="px-4 py-3 text-right font-medium">{isZh ? "金额" : "Amount"}</th>
+                    <th className="px-4 py-3 text-right font-medium">{isZh ? "时间" : "Date"}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--border-hairline)]">
@@ -214,8 +264,81 @@ export default function AdminPage() {
                   ))}
                 </tbody>
               </table>
-            </section>
-          </div>
+            )}
+
+            {tab === "users" && (
+              <table className="w-full min-w-[500px] text-left text-sm">
+                <thead className="bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
+                  <tr>
+                    <th className="px-4 py-3 font-medium">Email</th>
+                    <th className="px-4 py-3 font-medium">{isZh ? "版本" : "Plan"}</th>
+                    <th className="px-4 py-3 text-right font-medium">{isZh ? "积分" : "Credits"}</th>
+                    <th className="px-4 py-3 text-right font-medium">{isZh ? "操作" : "Action"}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--border-hairline)]">
+                  {data.recentUsers.map((u) => (
+                    <tr key={u.id}>
+                      <td className="px-4 py-3 text-[var(--text-primary)]">{u.email}</td>
+                      <td className="px-4 py-3 capitalize text-[var(--text-secondary)]">
+                        {u.plan}
+                      </td>
+                      <td className="px-4 py-3 text-right tabular-nums text-[var(--text-primary)]">
+                        {u.creditBalance}
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <button
+                          type="button"
+                          onClick={() => handleGrantCredits(u.id)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] whitespace-nowrap"
+                        >
+                          <Gift className="h-3.5 w-3.5" />
+                          <span>+100</span>
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+
+            {tab === "newsletter" && (
+              <table className="w-full min-w-[500px] text-left text-sm">
+                <thead className="bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
+                  <tr>
+                    <th className="px-4 py-3 font-medium">Email</th>
+                    <th className="px-4 py-3 font-medium">{isZh ? "语言" : "Locale"}</th>
+                    <th className="px-4 py-3 font-medium">{isZh ? "来源" : "Source"}</th>
+                    <th className="px-4 py-3 text-right font-medium">{isZh ? "订阅时间" : "Subscribed"}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--border-hairline)]">
+                  {(data.newsletterSubscribers ?? []).length === 0 ? (
+                    <tr>
+                      <td colSpan={4} className="px-4 py-8 text-center text-[var(--text-secondary)]">
+                        {isZh ? "暂无邮件订阅用户。" : "No newsletter subscribers yet."}
+                      </td>
+                    </tr>
+                  ) : (
+                    data.newsletterSubscribers.map((n) => (
+                      <tr key={n.id}>
+                        <td className="px-4 py-3 text-[var(--text-primary)]">{n.email}</td>
+                        <td className="px-4 py-3 font-mono text-xs text-[var(--text-secondary)]">
+                          {n.locale}
+                        </td>
+                        <td className="px-4 py-3 font-mono text-xs text-[var(--text-secondary)]">
+                          {n.source}
+                        </td>
+                        <td className="px-4 py-3 text-right text-xs text-[var(--text-secondary)] whitespace-nowrap">
+                          {formatDateTime(n.createdAt, locale)}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            )}
+          </section>
         </>
       )}
     </div>

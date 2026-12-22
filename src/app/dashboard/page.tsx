@@ -37,6 +37,8 @@ export default function DashboardPage() {
   const [ledger, setLedger] = useState<LedgerEntry[]>([]);
   const [balance, setBalance] = useState<number>(0);
   const [plan, setPlan] = useState<string>("free");
+  const [subStatus, setSubStatus] = useState<string>("inactive");
+  const [subId, setSubId] = useState<string | null>(null);
   const [mode, setMode] = useState<string>("demo");
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -69,6 +71,8 @@ export default function DashboardPage() {
           setLedger(data.ledger ?? []);
           setBalance(data.balance ?? 0);
           setPlan(data.plan ?? "free");
+          setSubStatus(data.subscription?.status ?? "inactive");
+          setSubId(data.subscription?.stripeSubscriptionId ?? null);
           setMode(data.mode ?? "demo");
         }
         if (keysRes.ok) {
@@ -242,12 +246,22 @@ export default function DashboardPage() {
       {/* Account Overview Metrics */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6">
-          <p className="text-sm text-[var(--text-secondary)]">
-            {dict.dashboard.planCardTitle}
-          </p>
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-sm text-[var(--text-secondary)]">
+              {dict.dashboard.planCardTitle}
+            </p>
+            <span className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-[11px] capitalize text-emerald-600 dark:text-emerald-400">
+              {subStatus}
+            </span>
+          </div>
           <p className="mt-2 text-2xl font-bold capitalize text-[var(--text-primary)]">
             {user?.plan ?? plan}
           </p>
+          {subId && (
+            <p className="mt-1 font-mono text-xs text-[var(--text-secondary)] truncate">
+              {subId}
+            </p>
+          )}
         </div>
         <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6">
           <p className="text-sm text-[var(--text-secondary)]">
