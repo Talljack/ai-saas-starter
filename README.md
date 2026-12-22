@@ -33,6 +33,24 @@ Engineered in a **Vercel / Cursor / Resend monochrome obsidian aesthetic** (with
 
 ## Quick Start (pnpm Only)
 
+### Option A — Scaffold a Brand-New SaaS Project via CLI (`create-ai-saas`)
+
+```bash
+# Interactive wizard from this repo
+pnpm scaffold
+
+# Or non-interactive 1-liner (also works with `pnpm dlx create-ai-saas` once published)
+pnpm scaffold -- ../acme-ai \
+  --name AcmeAI \
+  --domain https://acmeai.dev \
+  --email support@acmeai.dev \
+  --billing stripe \
+  --disable agentSearch,storageUploads \
+  --yes
+```
+
+### Option B — Develop Directly Inside This Repo
+
 ```bash
 # 1. Install dependencies (pnpm is strictly enforced)
 pnpm install
@@ -40,7 +58,7 @@ pnpm install
 # 2. Boot immediately in zero-config Demo Mode (no keys needed)
 pnpm dev
 
-# 3. Rebrand for your new AI SaaS
+# 3. Rebrand in-place (if cloning directly)
 pnpm bootstrap -- \
   --name AcmeAI \
   --slug acme-ai \
@@ -50,7 +68,7 @@ pnpm bootstrap -- \
 # 4. Inspect LIVE vs DEMO env readiness
 pnpm env:check
 
-# 5. Run full 5-gate verification (security audit + strict Biome + TS + 13 tests + Next 16 build)
+# 5. Run full 5-gate verification (security audit + strict Biome + TS + 14 tests + Next 16 build)
 pnpm verify
 
 # 6. Run live HTTP route & API contract smoke tests (against running dev/preview server)

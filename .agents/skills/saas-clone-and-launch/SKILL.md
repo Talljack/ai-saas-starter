@@ -8,17 +8,29 @@ description: Step-by-step fast customization playbook for turning this AI SaaS s
 
 When a user asks you to adapt this template into a specific AI SaaS product (e.g., "AI Podcast Clipper", "AI Resume Reviewer", "AI SQL Copilot"), execute these **6 deterministic steps in order**:
 
-## Step 1 — Rebrand Identity (1 Command)
+## Step 1 — Scaffold or Rebrand Identity (1 Command)
 
-Run the built-in bootstrapper to update brand name, slug, domain, support email, icon monogram, `package.json`, and i18n references (all `localStorage` and cookie keys automatically inherit `siteConfig.brand.slug`):
+- **Creating a new sibling project** (recommended): run the built-in `create-ai-saas` CLI:
 
-```bash
-pnpm bootstrap -- \
-  --name "<ProductName>" \
-  --slug "<product-slug>" \
-  --domain "https://<domain>" \
-  --email "support@<domain>"
-```
+  ```bash
+  pnpm scaffold -- ../<product-slug> \
+    --name "<ProductName>" \
+    --domain "https://<domain>" \
+    --email "support@<domain>" \
+    --billing stripe \
+    --disable <unusedFeatures> \
+    --yes
+  ```
+
+- **Rebranding in-place** (if already inside the cloned repo): run `pnpm bootstrap` (all `localStorage` and cookie keys automatically inherit `siteConfig.brand.slug`):
+
+  ```bash
+  pnpm bootstrap -- \
+    --name "<ProductName>" \
+    --slug "<product-slug>" \
+    --domain "https://<domain>" \
+    --email "support@<domain>"
+  ```
 
 ## Step 2 — Configure `src/config/site.ts` (Single Source of Truth)
 

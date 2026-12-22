@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import crypto from "node:crypto";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import test from "node:test";
 import { siteConfig } from "../src/config/site.ts";
 import { decomposeQuery, retrieveWebSources } from "../src/lib/ai/agent-search.ts";
@@ -191,4 +195,54 @@ test("optional analytics stays disabled and safe no-op by default", () => {
   assert.equal(siteConfig.monitoring.enableFunnelEvents, false);
   assert.equal(hasConfiguredAnalytics(), false);
   assert.doesNotThrow(() => trackEvent("ai_generate", { preset: "saas-copy" }));
+});
+
+test("create-ai-saas CLI scaffolds a clean rebranded project", () => {
+  const cliPath = path.resolve("scripts/create-saas.mjs");
+  if (!fs.existsSync(cliPath)) return;
+
+  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "create-ai-saas-test-"));
+  const outDir = path.join(tmpRoot, "pulse-ai");
+
+  try {
+    execFileSync(
+      process.execPath,
+      [
+        cliPath,
+        outDir,
+        "--name",
+        "PulseAI",
+        "--domain",
+        "https://pulseai.dev",
+        "--email",
+        "hello@pulseai.dev",
+        "--billing",
+        "creem",
+        "--disable",
+        "agentSearch,blog",
+        "--no-install",
+        "--no-git",
+        "--yes",
+      ],
+      { stdio: "pipe" },
+    );
+
+    const pkg = JSON.parse(fs.readFileSync(path.join(outDir, "package.json"), "utf8"));
+    assert.equal(pkg.name, "pulse-ai");
+    assert.equal(pkg.bin, undefined);
+
+    const siteTs = fs.readFileSync(path.join(outDir, "src/config/site.ts"), "utf8");
+    assert.ok(siteTs.includes('name: "PulseAI"'));
+    assert.ok(siteTs.includes('slug: "pulse-ai"'));
+    assert.ok(siteTs.includes('provider: "creem" as PaymentProvider'));
+    assert.ok(siteTs.includes("agentSearch: false"));
+    assert.ok(siteTs.includes("blog: false"));
+
+    assert.equal(fs.existsSync(path.join(outDir, ".env.local")), true);
+    assert.equal(fs.existsSync(path.join(outDir, "AGENTS.md")), true);
+    assert.equal(fs.existsSync(path.join(outDir, ".agents/skills/saas-ui-design/SKILL.md")), true);
+    assert.equal(fs.existsSync(path.join(outDir, "scripts/create-saas.mjs")), false);
+  } finally {
+    fs.rmSync(tmpRoot, { recursive: true, force: true });
+  }
 });
