@@ -43,15 +43,6 @@ export default function StudioPage() {
       }
     }
     void loadHistory();
-    const deleteSingleItem = async (id: string) => {
-      const next = history.filter((item) => item.id !== id);
-      persistHistory(next);
-      if (user && !user.isDemo) {
-        await fetch(`/api/generations?id=${encodeURIComponent(id)}`, {
-          method: "DELETE",
-        }).catch(() => {});
-      }
-    };
 
     return () => {
       active = false;

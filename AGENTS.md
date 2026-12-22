@@ -41,6 +41,24 @@ When working in this repository, read the relevant skill under `.agents/skills/`
 - `src/app/llms.txt/route.ts` & `src/app/llms-full.txt/route.ts` — Dynamic GEO / AI Search endpoints.
 - `biome.json`, `.editorconfig`, `.husky/`, `CONTRIBUTING.md` — Coding standards, formatting, commit lint (`Conventional Commits`), and `lint-staged` pre-commit hooks.
 
+## Coding, Naming & Commit Standards (Mandatory for AI Agents)
+
+- **Package Manager**: Always use `pnpm` (`>= 9.0.0`, Node `>= 22`). Never run `npm` or `yarn`, and never commit `package-lock.json` or `yarn.lock`.
+- **Branching**: Use `feat/<topic>`, `fix/<topic>`, `chore/<topic>`, `docs/<topic>` (never commit directly to `main` when working on a remote repo unless explicitly asked).
+- **Conventional Commits** (enforced by `.husky/commit-msg`):
+  - Format: `<type>(<optional-scope>): <concise imperative summary>`
+  - Allowed types: `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `style`, `chore`, `ci`, `build`, `revert`.
+- **Naming Conventions**:
+  - Files & folders: `kebab-case` (`live-workbench.tsx`, `agent-search.ts`).
+  - React components & types: `PascalCase` (`PricingSection`, `SkuDefinition`).
+  - Functions, hooks & variables: `camelCase` (`useAuth`, `trackEvent`, `resolveAiModel`).
+  - Constants & env vars: `UPPER_SNAKE_CASE` (`COOKIE_CONSENT_KEY`, `STRIPE_WEBHOOK_SECRET`).
+- **React 19 & Next.js 16 Style**:
+  - Server Components by default; add `"use client"` only on interactive islands.
+  - Omit redundant `import React from "react"` (React automatic JSX runtime is active).
+  - Never hardcode brand names, SKUs, or feature toggles in components — read from `src/config/site.ts`.
+  - Formatting & imports are enforced by **Biome 2** (`biome.json`) and auto-checked on commit via `.husky/pre-commit` (`lint-staged`).
+
 ## Mandatory Red-Line Rules
 
 1. **Zero Bloat**: Never add fake marketplaces, placeholder tabs, or unrelated demo pages.
