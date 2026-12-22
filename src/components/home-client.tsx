@@ -1,8 +1,9 @@
 "use client";
 
-import { ArrowRight, Check, Copy } from "lucide-react";
+import { ArrowRight, Check, Copy, Search, Sparkles } from "lucide-react";
 import Link from "next/link";
 import React, { useState } from "react";
+import { AgentSearchPanel } from "@/components/agent-search-panel";
 import { AnimatedBeamPipeline } from "@/components/animated-beam-pipeline";
 import { BentoShowcase } from "@/components/bento-showcase";
 import { FaqSection } from "@/components/faq-section";
@@ -10,15 +11,20 @@ import { LiveWorkbench } from "@/components/live-workbench";
 import { NewsletterSection } from "@/components/newsletter-section";
 import { PricingSection } from "@/components/pricing-section";
 import { ProductShowcase } from "@/components/product-showcase";
+import { RoiCalculator } from "@/components/roi-calculator";
 import { StackMarquee } from "@/components/stack-marquee";
 import { TestimonialsMarquee } from "@/components/testimonials-marquee";
+import { siteConfig } from "@/config/site";
 import { useI18n } from "@/lib/i18n/provider";
+import { cn } from "@/lib/utils";
 
 const BOOTSTRAP_CMD =
   "pnpm bootstrap -- --name AcmeAI --domain https://acmeai.dev --email support@acmeai.dev";
 
 export function HomeClient() {
   const { dict, locale } = useI18n();
+  const isZh = locale === "zh";
+  const [heroMode, setHeroMode] = useState<"studio" | "search">("studio");
   const [copiedCli, setCopiedCli] = useState(false);
 
   const handleCopyCli = async () => {
@@ -33,9 +39,8 @@ export function HomeClient() {
 
   return (
     <div>
-      {/* Atmospheric 3D Prism Hero + Architectural Grid + Rotating Border-Beam Workbench */}
+      {/* Atmospheric Monochrome Obsidian Hero + Mode-Switchable Workbench (AI Studio | Agent Search) */}
       <section className="relative overflow-hidden pt-12 pb-16 sm:pt-20 sm:pb-24">
-        {/* Bespoke Monochrome Obsidian-Chrome 3D Sculpture */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 h-[560px] overflow-hidden opacity-15 dark:opacity-50"
@@ -65,7 +70,7 @@ export function HomeClient() {
         <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
           <div className="mx-auto max-w-4xl text-center">
             <h1 className="text-[clamp(2.45rem,5.6vw,4.75rem)] font-extrabold leading-[1.02] tracking-[-0.035em] text-[var(--text-primary)]">
-              {locale === "zh" ? (
+              {isZh ? (
                 <>
                   第一天上线，支付、积分与{" "}
                   <span className="headline-gradient">流式 AI</span> 就已就绪。
@@ -94,8 +99,54 @@ export function HomeClient() {
             </div>
           </div>
 
-          <div className="mt-12 sm:mt-14 border-beam-wrap workbench-glow">
-            <LiveWorkbench compact />
+          {/* Optional Mode Switcher: AI Workflow Studio | Agent Search */}
+          {siteConfig.features.agentSearch && (
+            <div className="mt-10 flex justify-center">
+              <div
+                role="tablist"
+                aria-label="Hero interactive mode"
+                className="inline-flex rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-1"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={heroMode === "studio"}
+                  onClick={() => setHeroMode("studio")}
+                  className={cn(
+                    "inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold whitespace-nowrap shrink-0 transition-colors duration-150",
+                    heroMode === "studio"
+                      ? "bg-[var(--cta-bg)] text-[var(--cta-text)]"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  )}
+                >
+                  <Sparkles className="h-4 w-4" />
+                  <span>{isZh ? "AI 工作流工作台" : "AI Workflow Studio"}</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={heroMode === "search"}
+                  onClick={() => setHeroMode("search")}
+                  className={cn(
+                    "inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold whitespace-nowrap shrink-0 transition-colors duration-150",
+                    heroMode === "search"
+                      ? "bg-[var(--cta-bg)] text-[var(--cta-text)]"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  )}
+                >
+                  <Search className="h-4 w-4" />
+                  <span>{isZh ? "Agent 联网搜索（可选）" : "Agent Search (Optional)"}</span>
+                </button>
+              </div>
+            </div>
+          )}
+
+          <div className="mt-5 border-beam-wrap workbench-glow">
+            {heroMode === "search" && siteConfig.features.agentSearch ? (
+              <AgentSearchPanel />
+            ) : (
+              <LiveWorkbench compact />
+            )}
           </div>
         </div>
       </section>
@@ -114,6 +165,11 @@ export function HomeClient() {
       {/* Interactive Spotlight Bento Grid */}
       <div className="border-t border-[var(--border-hairline)]">
         <BentoShowcase />
+      </div>
+
+      {/* Interactive Revenue & Token Margin Calculator */}
+      <div className="border-t border-[var(--border-hairline)]">
+        <RoiCalculator />
       </div>
 
       {/* 3-Step Activation Workflow */}
@@ -171,7 +227,7 @@ export function HomeClient() {
         </div>
       </section>
 
-      {/* Pricing (with Rotating Border Beam on Pro) */}
+      {/* Pricing (with Rotating Border Beam + Comparison Matrix) */}
       <PricingSection />
 
       {/* 2-Row Opposite-Direction Founder Testimonials Marquee */}

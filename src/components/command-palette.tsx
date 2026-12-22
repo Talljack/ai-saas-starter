@@ -3,6 +3,7 @@
 import { ArrowRight, Globe, Moon, Search, Sparkles, Sun, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React, { useEffect, useMemo, useState } from "react";
+import { siteConfig } from "@/config/site";
 import { OPEN_COMMAND_EVENT } from "@/lib/auth/events";
 import { useI18n } from "@/lib/i18n/provider";
 import { useTheme } from "@/lib/theme/provider";
@@ -44,6 +45,25 @@ export default function CommandPalette() {
         icon: Sparkles,
         run: () => router.push("/app"),
       },
+      ...(siteConfig.features.agentSearch
+        ? [
+            {
+              id: "agent-search",
+              group: dict.command.groupPages,
+              label:
+                query.trim().length > 1
+                  ? `Agent Search: "${query.trim()}"`
+                  : "Agent Search (/search)",
+              icon: Search,
+              run: () =>
+                router.push(
+                  query.trim().length > 1
+                    ? `/search?q=${encodeURIComponent(query.trim())}`
+                    : "/search"
+                ),
+            },
+          ]
+        : []),
       {
         id: "dashboard",
         group: dict.command.groupPages,
@@ -73,12 +93,13 @@ export default function CommandPalette() {
         run: () => toggleLocale(),
       },
     ],
-    [dict, router, theme, toggleTheme, toggleLocale]
+    [dict, query, router, theme, toggleTheme, toggleLocale]
   );
 
-  const filtered = items.filter((item) =>
-    item.label.toLowerCase().includes(query.trim().toLowerCase())
-  );
+  const filtered = items.filter((item) => {
+    if (item.id === "agent-search" && query.trim().length > 1) return true;
+    return item.label.toLowerCase().includes(query.trim().toLowerCase());
+  });
 
   if (!open) return null;
 

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { siteConfig } from "../src/config/site.ts";
+import { decomposeQuery, retrieveWebSources } from "../src/lib/ai/agent-search.ts";
 import { validatePromptInput } from "../src/lib/ai/guardrails.ts";
 import { buildDemoResponse, chunkDemoText } from "../src/lib/ai/provider.ts";
 import {
@@ -128,4 +129,13 @@ test("scoped API keys mint, verify, and fail immediately after revocation", asyn
 
   const afterRevoke = await verifyApiKeyBearer(created.plaintext);
   assert.equal(afterRevoke.ok, false);
+});
+
+test("optional Agent Search decomposes queries and retrieves grounded sources", async () => {
+  const subs = decomposeQuery("Compare Stripe vs Creem");
+  assert.equal(subs.length, 2);
+
+  const res = await retrieveWebSources("Compare Stripe vs Creem");
+  assert.ok(res.sources.length >= 3);
+  assert.equal(res.sources[0].id, 1);
 });

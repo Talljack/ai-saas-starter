@@ -34,6 +34,32 @@ export const siteConfig = {
     twitterHandle: "@aetherkit",
     githubRepo: "https://github.com/talljack/ai-saas-starter",
   },
+  /**
+   * Optional feature flags — toggle any module on/off in one place.
+   */
+  features: {
+    agentSearch: true,
+    apiKeys: true,
+    storageUploads: true,
+    adminConsole: true,
+    newsletter: true,
+  },
+  agentSearch: {
+    creditCost: 2,
+    maxSources: 5,
+    sampleQueries: {
+      en: [
+        "Compare Stripe vs Lemon Squeezy vs Creem for a global AI SaaS",
+        "Best practices for atomic credit ledgers in Supabase Postgres",
+        "How to prevent double-fulfillment in Stripe webhooks",
+      ],
+      zh: [
+        "对比 Stripe、Creem 与 Lemon Squeezy 在出海 AI SaaS 中的优劣",
+        "Supabase Postgres 如何实现高并发原子积分扣费与退款",
+        "Stripe Webhook 幂等履约与终身会员防误降级最佳实践",
+      ],
+    },
+  },
   quotas: {
     guestDailyLimit: 2,
     freeDailyLimit: 10,

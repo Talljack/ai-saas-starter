@@ -40,6 +40,9 @@ export function Navbar() {
 
   const navItems = [
     { href: "/app", label: dict.nav.studio },
+    ...(siteConfig.features.agentSearch
+      ? [{ href: "/search", label: locale === "zh" ? "Agent 搜索" : "Search" }]
+      : []),
     { href: "/pricing", label: dict.nav.pricing },
     { href: "/#faq", label: dict.nav.faq },
   ];

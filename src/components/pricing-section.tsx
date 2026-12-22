@@ -258,6 +258,45 @@ export function PricingSection() {
         </button>
       </div>
 
+      {/* Feature Comparison Matrix */}
+      <div className="mt-10 overflow-x-auto rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
+        <table className="w-full min-w-[560px] border-collapse text-left text-sm">
+          <thead>
+            <tr className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
+              <th className="px-5 py-3.5 font-semibold text-[var(--text-primary)]">
+                Capability
+              </th>
+              <th className="px-4 py-3.5 text-center font-medium">Starter</th>
+              <th className="px-4 py-3.5 text-center font-semibold text-[var(--text-primary)]">
+                Pro
+              </th>
+              <th className="px-4 py-3.5 text-center font-medium">Lifetime</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[var(--border-hairline)]">
+            {[
+              ["AI Workflow Studio (Markdown + Abort)", "10/day", "100/day", "100/day"],
+              ["Optional Agent Search (/search)", "Trial", "Included", "Included"],
+              ["Personal API Keys (/api/v1/generate)", "1 key", "Unlimited", "Unlimited"],
+              ["Supabase Storage Uploads (RLS)", "50 MB", "5 GB", "10 GB"],
+              ["Realtime Credit Sync & Billing Portal", "Included", "Included", "Included"],
+              ["Lifetime Downgrade Protection", "—", "—", "Permanent"],
+            ].map(([label, free, pro, life]) => (
+              <tr key={label}>
+                <td className="px-5 py-3 text-[var(--text-primary)]">{label}</td>
+                <td className="px-4 py-3 text-center text-[var(--text-secondary)]">{free}</td>
+                <td className="px-4 py-3 text-center font-medium text-[var(--text-primary)]">
+                  {pro}
+                </td>
+                <td className="px-4 py-3 text-center text-emerald-600 dark:text-emerald-400 font-medium">
+                  {life}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
       {/* Trust Strip */}
       <div className="mt-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-sm text-[var(--text-secondary)]">
         <span className="inline-flex items-center gap-2">
