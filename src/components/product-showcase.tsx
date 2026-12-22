@@ -168,12 +168,12 @@ export function ProductShowcase() {
                   <Activity className="h-4 w-4 text-cyan-500" />
                 </div>
 
-                <div className="mt-6 flex h-40 items-end gap-2 sm:gap-3">
+                <div className="mt-6 flex h-44 items-end gap-2 sm:gap-3">
                   {REVENUE_BARS.map((val, idx) => (
-                    <div key={idx} className="group flex flex-1 flex-col items-center gap-1.5">
+                    <div key={idx} className="group flex h-full flex-1 flex-col items-center justify-end gap-1.5">
                       <div
-                        style={{ height: `${Math.round((val / 135) * 100)}%` }}
-                        className="w-full rounded-t-md bg-gradient-to-t from-blue-600/80 via-cyan-500/80 to-indigo-400/90 transition-opacity duration-150 group-hover:opacity-100 opacity-85"
+                        style={{ height: `${Math.round((val / 135) * 140)}px` }}
+                        className="w-full rounded-t-md bg-gradient-to-t from-blue-600/85 via-cyan-500/85 to-indigo-400/95 transition-opacity duration-150 group-hover:opacity-100 opacity-85"
                       />
                       <span className="font-mono text-[10px] text-[var(--text-secondary)]">
                         W{idx + 1}
