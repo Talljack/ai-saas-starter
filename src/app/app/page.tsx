@@ -46,7 +46,17 @@ export default function StudioPage() {
       }
     }
     void loadHistory();
-    return () => {
+    const deleteSingleItem = async (id: string) => {
+    const next = history.filter((item) => item.id !== id);
+    persistHistory(next);
+    if (user && !user.isDemo) {
+      await fetch(`/api/generations?id=${encodeURIComponent(id)}`, {
+        method: "DELETE",
+      }).catch(() => {});
+    }
+  };
+
+  return () => {
       active = false;
     };
   }, [user]);
@@ -57,6 +67,16 @@ export default function StudioPage() {
       localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(next));
     } catch {
       // ignore
+    }
+  };
+
+  const deleteSingleItem = async (id: string) => {
+    const next = history.filter((item) => item.id !== id);
+    persistHistory(next);
+    if (user && !user.isDemo) {
+      await fetch(`/api/generations?id=${encodeURIComponent(id)}`, {
+        method: "DELETE",
+      }).catch(() => {});
     }
   };
 
@@ -126,9 +146,20 @@ export default function StudioPage() {
               <div key={item.id} className="space-y-2 p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
                   <span className="font-mono">{item.presetId}</span>
-                  <span>
-                    {item.provider} · {formatDateTime(item.createdAt, locale)}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span>
+                      {item.provider} · {formatDateTime(item.createdAt, locale)}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => void deleteSingleItem(item.id)}
+                      aria-label={locale === "zh" ? "删除此条记录" : "Delete run"}
+                      title={locale === "zh" ? "删除此条记录" : "Delete run"}
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-red-500 transition-colors duration-150"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
                 </div>
                 <p className="text-sm font-medium text-[var(--text-primary)]">
                   {item.prompt}

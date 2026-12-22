@@ -100,7 +100,12 @@ export default async function BlogPostPage({
               <ul className="mt-3 space-y-2 text-sm text-[var(--text-secondary)]">
                 {post.headings.map((h) => (
                   <li key={h.id} className={h.level === 3 ? "pl-3" : ""}>
-                    <span className="text-[var(--text-primary)]/85">{h.text}</span>
+                    <a
+                      href={`#${h.id}`}
+                      className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-150"
+                    >
+                      {h.text}
+                    </a>
                   </li>
                 ))}
               </ul>

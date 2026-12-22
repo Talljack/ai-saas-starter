@@ -160,10 +160,15 @@ export function MarkdownView({
           );
         }
         if (block.type === "heading") {
+          const slugId = block.content
+            .toLowerCase()
+            .replace(/[^a-z0-9\u4e00-\u9fa5]+/g, "-")
+            .replace(/^-|-$/g, "");
           return (
             <h4
               key={idx}
-              className="pt-1 text-base font-bold tracking-tight text-[var(--text-primary)]"
+              id={slugId || undefined}
+              className="scroll-mt-24 pt-1 text-base font-bold tracking-tight text-[var(--text-primary)]"
             >
               {renderInline(block.content)}
             </h4>
