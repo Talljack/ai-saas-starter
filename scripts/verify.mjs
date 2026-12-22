@@ -41,11 +41,32 @@ function runAudit() {
   if (!webhookText.includes('.neq("plan", "lifetime")')) {
     failures.push("src/app/api/webhooks/stripe/route.ts: missing Lifetime buyer protection (.neq('plan', 'lifetime'))");
   }
+  if (!webhookText.includes('session.payment_status !== "paid"')) {
+    failures.push("src/app/api/webhooks/stripe/route.ts: missing payment_status === 'paid' guard");
+  }
+  if (!webhookText.includes("fulfillRenewalInvoice")) {
+    failures.push("src/app/api/webhooks/stripe/route.ts: missing renewal credit fulfillment on subscription_cycle");
+  }
 
   const deleteFile = path.join(root, "src/app/api/account/delete/route.ts");
   const deleteText = fs.readFileSync(deleteFile, "utf8");
   if (!deleteText.includes("cancelAllCustomerSubscriptions")) {
     failures.push("src/app/api/account/delete/route.ts: must cancel active Stripe subscriptions before deleting account");
+  }
+
+  const migrationSql = fs.readFileSync(
+    path.join(root, "supabase/migrations/20250101000000_init.sql"),
+    "utf8"
+  );
+  const schemaSql = fs.readFileSync(path.join(root, "supabase/schema.sql"), "utf8");
+  if (migrationSql !== schemaSql) {
+    failures.push("supabase/schema.sql has drifted from supabase/migrations/20250101000000_init.sql");
+  }
+  if (!migrationSql.includes("revoke update on public.profiles from authenticated")) {
+    failures.push("SQL migration missing column-level UPDATE revoke on public.profiles");
+  }
+  if (!migrationSql.includes("revoke all on function public.grant_credits")) {
+    failures.push("SQL migration missing REVOKE PUBLIC/anon/authenticated on grant_credits RPC");
   }
 
   if (failures.length > 0) {

@@ -58,6 +58,7 @@ replaceInFile("src/config/site.ts", (content) =>
     .replace(/domain:\s*"[^"]+"/, `domain: "${cleanDomain}"`)
     .replace(/supportEmail:\s*"[^"]+"/, `supportEmail: "${cleanEmail}"`)
     .replace(/twitterHandle:\s*"[^"]+"/, `twitterHandle: "${twitter}"`)
+    .replace(/letter:\s*"[^"]+"/, `letter: "${name.slice(0, 1).toUpperCase()}"`)
 );
 
 replaceInFile("package.json", (content) =>
@@ -79,5 +80,5 @@ replaceInFile(".env.example", (content) =>
 console.log(`\nBootstrapped brand "${name}" (${slug}) -> ${cleanDomain}`);
 console.log("Next steps:");
 console.log("  1. Copy .env.example to .env.local and add your Supabase / Stripe / LLM keys.");
-console.log("  2. Run supabase/schema.sql in Supabase SQL Editor.");
+console.log("  2. Run supabase/migrations/20250101000000_init.sql (or supabase/schema.sql) in Supabase SQL Editor.");
 console.log("  3. Run `pnpm verify` to confirm types, tests, and production build.");

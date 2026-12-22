@@ -20,15 +20,36 @@ export default function StudioPage() {
   const [history, setHistory] = useState<GenerationRecord[]>([]);
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
-      if (raw) {
-        setHistory(JSON.parse(raw) as GenerationRecord[]);
+    let active = true;
+    async function loadHistory() {
+      if (user && !user.isDemo) {
+        try {
+          const res = await fetch("/api/generations", { cache: "no-store" });
+          if (res.ok && active) {
+            const data = await res.json();
+            if (Array.isArray(data.generations)) {
+              setHistory(data.generations);
+              return;
+            }
+          }
+        } catch {
+          // fall back to local storage
+        }
       }
-    } catch {
-      // ignore storage errors
+      try {
+        const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+        if (raw && active) {
+          setHistory(JSON.parse(raw) as GenerationRecord[]);
+        }
+      } catch {
+        // ignore storage errors
+      }
     }
-  }, []);
+    void loadHistory();
+    return () => {
+      active = false;
+    };
+  }, [user]);
 
   const persistHistory = (next: GenerationRecord[]) => {
     setHistory(next);

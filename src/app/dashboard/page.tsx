@@ -13,7 +13,9 @@ import {
   Upload,
 } from "lucide-react";
 import Link from "next/link";
-import React, { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import React, { Suspense, useEffect, useState } from "react";
+import { siteConfig } from "@/config/site";
 import { openAuthModal } from "@/lib/auth/events";
 import { useAuth } from "@/lib/auth/provider";
 import type { LedgerEntry } from "@/lib/credits/ledger";
@@ -29,10 +31,14 @@ interface UploadedFileItem {
   createdAt: string;
 }
 
-export default function DashboardPage() {
+function DashboardContent() {
+  const searchParams = useSearchParams();
+  const checkoutSuccess = searchParams.get("checkout") === "success";
+  const checkoutSku = searchParams.get("sku");
   const { dict, locale } = useI18n();
   const { user, supabaseEnabled, signOut } = useAuth();
   const isZh = locale === "zh";
+  const isAdmin = !supabaseEnabled || user?.role === "admin";
 
   const [ledger, setLedger] = useState<LedgerEntry[]>([]);
   const [balance, setBalance] = useState<number>(0);
@@ -60,8 +66,12 @@ export default function DashboardPage() {
       try {
         const [creditsRes, keysRes, filesRes] = await Promise.all([
           fetch("/api/credits", { cache: "no-store" }),
-          fetch("/api/keys", { cache: "no-store" }),
-          fetch("/api/storage/upload", { cache: "no-store" }),
+          siteConfig.features.apiKeys
+            ? fetch("/api/keys", { cache: "no-store" })
+            : Promise.resolve(null),
+          siteConfig.features.storageUploads
+            ? fetch("/api/storage/upload", { cache: "no-store" })
+            : Promise.resolve(null),
         ]);
 
         if (!active) return;
@@ -75,11 +85,11 @@ export default function DashboardPage() {
           setSubId(data.subscription?.stripeSubscriptionId ?? null);
           setMode(data.mode ?? "demo");
         }
-        if (keysRes.ok) {
+        if (keysRes && keysRes.ok) {
           const kdata = await keysRes.json();
           setApiKeys(kdata.keys ?? []);
         }
-        if (filesRes.ok) {
+        if (filesRes && filesRes.ok) {
           const fdata = await filesRes.json();
           setFiles(fdata.files ?? []);
         }
@@ -202,13 +212,15 @@ export default function DashboardPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <Link
-            href="/admin"
-            className="inline-flex h-10 items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] whitespace-nowrap shrink-0"
-          >
-            <Shield className="h-4 w-4 text-[var(--accent)]" />
-            <span>{isZh ? "管理后台" : "Admin"}</span>
-          </Link>
+          {siteConfig.features.adminConsole && isAdmin && (
+            <Link
+              href="/admin"
+              className="inline-flex h-10 items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] whitespace-nowrap shrink-0"
+            >
+              <Shield className="h-4 w-4 text-[var(--accent)]" />
+              <span>{isZh ? "管理后台" : "Admin"}</span>
+            </Link>
+          )}
 
           {user ? (
             <button
@@ -230,6 +242,22 @@ export default function DashboardPage() {
           )}
         </div>
       </div>
+
+      {checkoutSuccess && (
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300">
+          <span>
+            {isZh
+              ? `支付成功${checkoutSku ? ` (${checkoutSku})` : ""}！积分与权益已自动入账。`
+              : `Payment confirmed${checkoutSku ? ` (${checkoutSku})` : ""}. Your plan and credits are now active.`}
+          </span>
+          <Link
+            href="/app"
+            className="font-semibold underline whitespace-nowrap"
+          >
+            {isZh ? "立即开始使用 →" : "Open AI Studio →"}
+          </Link>
+        </div>
+      )}
 
       {!supabaseEnabled && (
         <div className="mb-6 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-200">
@@ -283,22 +311,26 @@ export default function DashboardPage() {
 
       {/* Billing & Privacy Controls */}
       <div className="mt-6 flex flex-wrap items-center gap-3">
-        <button
-          type="button"
-          disabled={busy}
-          onClick={handleOpenPortal}
-          className="inline-flex h-10 items-center gap-2 rounded-xl bg-[var(--cta-bg)] px-4 text-sm font-semibold text-[var(--cta-text)] hover:bg-[var(--cta-hover)] disabled:opacity-50 whitespace-nowrap shrink-0 transition-colors duration-150"
-        >
-          <ExternalLink className="h-4 w-4" />
-          <span>{dict.dashboard.manageBilling}</span>
-        </button>
+        {siteConfig.billing.enabled && (
+          <>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={handleOpenPortal}
+              className="inline-flex h-10 items-center gap-2 rounded-xl bg-[var(--cta-bg)] px-4 text-sm font-semibold text-[var(--cta-text)] hover:bg-[var(--cta-hover)] disabled:opacity-50 whitespace-nowrap shrink-0 transition-colors duration-150"
+            >
+              <ExternalLink className="h-4 w-4" />
+              <span>{dict.dashboard.manageBilling}</span>
+            </button>
 
-        <Link
-          href="/pricing"
-          className="inline-flex h-10 items-center rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] whitespace-nowrap shrink-0 transition-colors duration-150"
-        >
-          {dict.dashboard.upgradePlan}
-        </Link>
+            <Link
+              href="/pricing"
+              className="inline-flex h-10 items-center rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] whitespace-nowrap shrink-0 transition-colors duration-150"
+            >
+              {dict.dashboard.upgradePlan}
+            </Link>
+          </>
+        )}
 
         <a
           href="/api/account/export"
@@ -308,20 +340,24 @@ export default function DashboardPage() {
           <span>{dict.dashboard.exportData}</span>
         </a>
 
-        <button
-          type="button"
-          onClick={() => setConfirmDelete(true)}
-          className="inline-flex h-10 items-center gap-2 rounded-xl border border-red-500/30 bg-red-500/5 px-4 text-sm font-medium text-red-700 dark:text-red-400 hover:bg-red-500/10 whitespace-nowrap shrink-0 transition-colors duration-150"
-        >
-          <Trash2 className="h-4 w-4" />
-          <span>{dict.dashboard.deleteAccount}</span>
-        </button>
+        {user && (
+          <button
+            type="button"
+            onClick={() => setConfirmDelete(true)}
+            className="inline-flex h-10 items-center gap-2 rounded-xl border border-red-500/30 bg-red-500/5 px-4 text-sm font-medium text-red-700 dark:text-red-400 hover:bg-red-500/10 whitespace-nowrap shrink-0 transition-colors duration-150"
+          >
+            <Trash2 className="h-4 w-4" />
+            <span>{dict.dashboard.deleteAccount}</span>
+          </button>
+        )}
       </div>
 
       {/* Supabase API Keys + Storage Uploads Grid */}
-      <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-2">
-        {/* Scoped API Keys */}
-        <section className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6">
+      {(siteConfig.features.apiKeys || siteConfig.features.storageUploads) && (
+        <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-2">
+          {/* Scoped API Keys */}
+          {siteConfig.features.apiKeys && (
+            <section className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6">
           <div className="flex items-center gap-2 text-[var(--text-primary)]">
             <KeyRound className="h-4 w-4 text-[var(--accent)]" />
             <h2 className="text-lg font-bold">
@@ -409,8 +445,11 @@ export default function DashboardPage() {
           </div>
         </section>
 
-        {/* Supabase Storage File Vault */}
-        <section className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6">
+          )}
+
+          {/* Supabase Storage File Vault */}
+          {siteConfig.features.storageUploads && (
+            <section className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-[var(--text-primary)]">
               <Upload className="h-4 w-4 text-[var(--accent)]" />
@@ -461,8 +500,10 @@ export default function DashboardPage() {
               ))
             )}
           </div>
-        </section>
-      </div>
+            </section>
+          )}
+        </div>
+      )}
 
       {/* Credit Ledger Table */}
       <section className="mt-10">
@@ -562,5 +603,13 @@ export default function DashboardPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function DashboardPage() {
+  return (
+    <Suspense fallback={null}>
+      <DashboardContent />
+    </Suspense>
   );
 }

@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
-import { fulfillPaidOrder, getStripeClient } from "@/lib/billing/stripe";
+import {
+  fulfillPaidOrder,
+  fulfillRenewalInvoice,
+  getStripeClient,
+} from "@/lib/billing/stripe";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 
 export async function POST(request: Request) {
@@ -35,8 +39,17 @@ export async function POST(request: Request) {
   const admin = createAdminSupabaseClient();
 
   switch (event.type) {
-    case "checkout.session.completed": {
+    case "checkout.session.completed":
+    case "checkout.session.async_payment_succeeded": {
       const session = event.data.object as Stripe.Checkout.Session;
+      // Only fulfill once funds have actually settled
+      if (
+        event.type === "checkout.session.completed" &&
+        session.payment_status !== "paid"
+      ) {
+        break;
+      }
+
       await fulfillPaidOrder({
         orderId: session.metadata?.orderId || undefined,
         userId: session.metadata?.userId || undefined,
@@ -72,6 +85,24 @@ export async function POST(request: Request) {
             updated_at: new Date().toISOString(),
           })
           .eq("stripe_customer_id", customerId);
+
+        // Grant recurring renewal credits strictly on renewal cycles (skip initial checkout)
+        if (invoice.billing_reason === "subscription_cycle" && invoice.id) {
+          const line = invoice.lines?.data?.[0];
+          const recurringInterval =
+            line?.pricing?.price_details?.price &&
+            typeof line.period?.end === "number" &&
+            typeof line.period?.start === "number" &&
+            line.period.end - line.period.start > 60 * 60 * 24 * 60
+              ? "year"
+              : "month";
+
+          await fulfillRenewalInvoice({
+            invoiceId: invoice.id,
+            stripeCustomerId: customerId,
+            interval: recurringInterval,
+          });
+        }
       }
       break;
     }

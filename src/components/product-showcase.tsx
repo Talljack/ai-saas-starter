@@ -3,6 +3,7 @@
 import { Activity, BarChart3, CheckCircle2, CreditCard, Database } from "lucide-react";
 import Link from "next/link";
 import React, { useState } from "react";
+import { siteConfig } from "@/config/site";
 import { useI18n } from "@/lib/i18n/provider";
 import { cn } from "@/lib/utils";
 
@@ -89,17 +90,18 @@ export function ProductShowcase() {
             <span className="h-2.5 w-2.5 rounded-full bg-emerald-500/70" />
           </div>
           <div className="rounded-md border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-1 font-mono text-xs text-[var(--text-secondary)]">
+            {siteConfig.brand.domain.replace(/^https?:\/\//, "")}
             {tab === "analytics"
-              ? "aetherkit.dev/admin"
+              ? "/admin · Sample Preview"
               : tab === "supabase"
-                ? "aetherkit.dev/dashboard · Realtime"
-                : "aetherkit.dev/api/webhooks/stripe"}
+                ? "/dashboard · Realtime Preview"
+                : "/api/webhooks/stripe · Flow"}
           </div>
           <Link
-            href={tab === "analytics" ? "/admin" : "/dashboard"}
+            href="/dashboard"
             className="text-xs font-semibold text-[var(--accent)] hover:underline whitespace-nowrap"
           >
-            {isZh ? "打开真实页面 →" : "Open live →"}
+            {isZh ? "打开控制台 →" : "Open Dashboard →"}
           </Link>
         </div>
 

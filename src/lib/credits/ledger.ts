@@ -112,6 +112,8 @@ export async function consumeUserCredits(
       p_cost: cost,
       p_reason: reason,
       p_reference_id: referenceId ?? null,
+      p_free_daily_limit: siteConfig.quotas.freeDailyLimit,
+      p_pro_daily_limit: siteConfig.quotas.proDailyLimit,
     });
 
     if (error) {
@@ -120,10 +122,14 @@ export async function consumeUserCredits(
 
     const row = Array.isArray(data) ? data[0] : data;
     if (!row?.ok) {
+      const errMsg =
+        row?.reason_code === "daily_limit_reached"
+          ? "Daily generation limit reached for your current plan."
+          : "Insufficient credits. Upgrade or top up credits to continue.";
       return {
         ok: false,
         balance: row?.balance ?? 0,
-        error: "Insufficient credits. Upgrade or top up credits to continue.",
+        error: errMsg,
       };
     }
 

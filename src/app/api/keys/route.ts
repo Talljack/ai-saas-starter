@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { siteConfig } from "@/config/site";
+import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import {
   createUserApiKey,
   listUserApiKeys,
@@ -24,6 +26,9 @@ async function resolveUserId(): Promise<string | null> {
 }
 
 export async function GET() {
+  if (!siteConfig.features.apiKeys) {
+    return NextResponse.json({ error: "API keys disabled." }, { status: 404 });
+  }
   const userId = await resolveUserId();
   if (!userId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -33,6 +38,9 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  if (!siteConfig.features.apiKeys) {
+    return NextResponse.json({ error: "API keys disabled." }, { status: 404 });
+  }
   const userId = await resolveUserId();
   if (!userId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -48,6 +56,28 @@ export async function POST(request: Request) {
   const parsed = createSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: "Key name is required." }, { status: 400 });
+  }
+
+  // Enforce 1 active key limit for Free plan users
+  const existingKeys = await listUserApiKeys(userId);
+  const admin = createAdminSupabaseClient();
+  let userPlan = userId === "demo-user" ? "pro" : "free";
+  if (admin && userId !== "demo-user") {
+    const { data: profile } = await admin
+      .from("profiles")
+      .select("plan")
+      .eq("id", userId)
+      .maybeSingle();
+    userPlan = profile?.plan ?? "free";
+  }
+
+  if (userPlan === "free" && existingKeys.length >= 1) {
+    return NextResponse.json(
+      {
+        error: "Free plan is limited to 1 active API key. Upgrade to Pro for unlimited keys.",
+      },
+      { status: 403 }
+    );
   }
 
   try {

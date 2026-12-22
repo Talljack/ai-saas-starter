@@ -112,13 +112,35 @@ export async function POST(request: Request) {
   }
 
   try {
+    let refunded = false;
+    const refundOnce = async () => {
+      if (refunded) return;
+      refunded = true;
+      if (effectiveUserId) {
+        await refundUserCredits(
+          effectiveUserId,
+          preset.creditCost,
+          `refund_${preset.id}`
+        );
+      } else {
+        refundGuestQuota(ipHash);
+      }
+    };
+
     const result = streamText({
       model: resolved.model,
       system: preset.systemPrompt,
       prompt: prompt.trim(),
       maxTokens: preset.maxTokens,
       temperature: preset.temperature,
+      onError: async () => {
+        await refundOnce();
+      },
       onFinish: async ({ text }) => {
+        if (!text.trim()) {
+          await refundOnce();
+          return;
+        }
         if (effectiveUserId && effectiveUserId !== "demo-user") {
           const admin = createAdminSupabaseClient();
           if (admin) {
@@ -138,7 +160,7 @@ export async function POST(request: Request) {
 
     return result.toTextStreamResponse({ headers });
   } catch (err) {
-    // Automatic credit / quota refund on upstream provider failure
+    // Automatic credit / quota refund on synchronous provider failure
     if (effectiveUserId) {
       await refundUserCredits(
         effectiveUserId,

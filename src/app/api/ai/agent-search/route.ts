@@ -93,15 +93,24 @@ export async function POST(request: Request) {
     headers.set("X-Guest-Remaining", String(remainingGuestRuns));
   }
 
-  try {
-    const stream = createAgentSearchStream(parsed.data.query.trim());
-    return new Response(stream, { status: 200, headers });
-  } catch (err) {
+  let refunded = false;
+  const refundOnce = async () => {
+    if (refunded) return;
+    refunded = true;
     if (effectiveUserId) {
       await refundUserCredits(effectiveUserId, cost, "refund_agent_search");
     } else {
       refundGuestQuota(ipHash);
     }
+  };
+
+  try {
+    const stream = createAgentSearchStream(parsed.data.query.trim(), {
+      onError: refundOnce,
+    });
+    return new Response(stream, { status: 200, headers });
+  } catch (err) {
+    await refundOnce();
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Agent search failed." },
       { status: 502 }

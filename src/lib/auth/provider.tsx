@@ -3,13 +3,14 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import type { PlanId } from "@/config/site";
+import { siteConfig, type PlanId } from "@/config/site";
 
 export interface SessionUser {
   id: string;
   email: string;
   fullName: string | null;
   avatarUrl: string | null;
+  role: "user" | "admin";
   plan: PlanId;
   credits: number;
   isDemo: boolean;
@@ -86,7 +87,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       const { data: profile } = await supabase!
         .from("profiles")
-        .select("plan, credit_balance, full_name, avatar_url")
+        .select("role, plan, credit_balance, full_name, avatar_url")
         .eq("id", authUser.id)
         .maybeSingle();
 
@@ -102,8 +103,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           null,
         avatarUrl:
           profile?.avatar_url ?? authUser.user_metadata?.avatar_url ?? null,
+        role: profile?.role === "admin" ? "admin" : "user",
         plan: (profile?.plan as PlanId) ?? "free",
-        credits: profile?.credit_balance ?? 50,
+        credits: profile?.credit_balance ?? siteConfig.quotas.signupBonusCredits,
         isDemo: false,
       });
       setLoading(false);
@@ -154,11 +156,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signInDemo = useCallback(() => {
     const demoUser: SessionUser = {
       id: "demo-user",
-      email: "founder@aetherkit.dev",
+      email: siteConfig.brand.supportEmail,
       fullName: "Demo Founder",
       avatarUrl: null,
+      role: "admin",
       plan: "pro",
-      credits: 50,
+      credits: siteConfig.quotas.signupBonusCredits,
       isDemo: true,
     };
     setUser(demoUser);

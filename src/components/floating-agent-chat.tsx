@@ -30,11 +30,12 @@ export default function FloatingAgentChat() {
   const { user, refreshCredits } = useAuth();
 
   const [open, setOpen] = useState(false);
-  const [useSearch, setUseSearch] = useState(true);
+  const [useSearch, setUseSearch] = useState<boolean>(siteConfig.features.agentSearch);
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [streaming, setStreaming] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [needsUpgrade, setNeedsUpgrade] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
@@ -79,10 +80,17 @@ export default function FloatingAgentChat() {
     setMessages([...nextHistory, { id: assistantId, role: "assistant", content: "" }]);
     setInput("");
     setError(null);
+    setNeedsUpgrade(false);
     setStreaming(true);
 
     const controller = new AbortController();
     abortRef.current = controller;
+
+    // Keep sliding window of last 10 messages to stay well within server context cap
+    const payloadMessages = nextHistory.slice(-10).map((m) => ({
+      role: m.role,
+      content: m.content,
+    }));
 
     try {
       const res = await fetch("/api/ai/chat", {
@@ -90,8 +98,8 @@ export default function FloatingAgentChat() {
         headers: { "Content-Type": "application/json" },
         signal: controller.signal,
         body: JSON.stringify({
-          messages: nextHistory.map((m) => ({ role: m.role, content: m.content })),
-          useSearch,
+          messages: payloadMessages,
+          useSearch: Boolean(useSearch && siteConfig.features.agentSearch),
           demoSession: Boolean(user?.isDemo),
         }),
       });
@@ -108,6 +116,7 @@ export default function FloatingAgentChat() {
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
         setMessages(nextHistory);
+        if (res.status === 402) setNeedsUpgrade(true);
         setError(data.error || "Unable to get a response right now.");
         setStreaming(false);
         return;
@@ -280,9 +289,18 @@ export default function FloatingAgentChat() {
             )}
 
             {error && (
-              <p className="rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-600 dark:text-red-400">
-                {error}
-              </p>
+              <div className="space-y-2 rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-600 dark:text-red-400">
+                <p>{error}</p>
+                {needsUpgrade && siteConfig.billing.enabled && (
+                  <Link
+                    href="/pricing"
+                    onClick={() => setOpen(false)}
+                    className="inline-flex h-7 items-center rounded-md bg-[var(--cta-bg)] px-2.5 text-[11px] font-semibold text-[var(--cta-text)]"
+                  >
+                    {isZh ? "前往升级 / 充值 →" : "Upgrade / Buy Credits →"}
+                  </Link>
+                )}
+              </div>
             )}
           </div>
 

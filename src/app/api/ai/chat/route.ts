@@ -91,23 +91,44 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid chat payload." }, { status: 400 });
   }
 
-  const { messages, useSearch, demoSession } = parsed.data;
+  const { messages, demoSession } = parsed.data;
   const lastUserMsg = [...messages].reverse().find((m) => m.role === "user");
   if (!lastUserMsg) {
     return NextResponse.json({ error: "Missing user message." }, { status: 400 });
   }
 
-  const guardrail = validatePromptInput(lastUserMsg.content);
-  if (!guardrail.ok) {
+  // Margin guardrail: cap total conversation characters across all turns to 12,000
+  const totalChars = messages.reduce((sum, m) => sum + m.content.length, 0);
+  if (totalChars > 12000) {
     return NextResponse.json(
-      { error: guardrail.reason, creditsDeducted: 0 },
+      { error: "Conversation exceeds the 12,000-character context cap. Start a new thread.", creditsDeducted: 0 },
       { status: 400 }
     );
+  }
+
+  // Validate every user message against input safety guardrails
+  for (const msg of messages) {
+    if (msg.role === "user") {
+      const guardrail = validatePromptInput(msg.content);
+      if (!guardrail.ok) {
+        return NextResponse.json(
+          { error: guardrail.reason, creditsDeducted: 0 },
+          { status: 400 }
+        );
+      }
+    }
   }
 
   const authUser = await getAuthenticatedUser();
   const effectiveUserId =
     authUser?.id ?? (!isSupabaseConfigured() && demoSession ? "demo-user" : null);
+
+  // Force useSearch=false for unauthenticated guests or when agentSearch feature is disabled
+  const useSearch = Boolean(
+    parsed.data.useSearch &&
+      siteConfig.features.agentSearch &&
+      effectiveUserId
+  );
 
   const forwardedFor = request.headers.get("x-forwarded-for") || "127.0.0.1";
   const ipHash = hashClientIp(forwardedFor.split(",")[0].trim());
@@ -156,12 +177,31 @@ export async function POST(request: Request) {
         .join("\n")}`;
     }
 
+    let refunded = false;
+    const refundOnce = async () => {
+      if (refunded) return;
+      refunded = true;
+      if (effectiveUserId) {
+        await refundUserCredits(effectiveUserId, cost, "refund_agent_chat");
+      } else {
+        refundGuestQuota(ipHash);
+      }
+    };
+
     const result = streamText({
       model: resolved.model,
       system: `You are the built-in AI Agent assistant for ${siteConfig.brand.name}. Give concise, accurate, helpful answers in clean Markdown, matching the user's language.${searchContext}`,
       messages,
       maxTokens: 700,
       temperature: 0.4,
+      onError: async () => {
+        await refundOnce();
+      },
+      onFinish: async ({ text }) => {
+        if (!text.trim()) {
+          await refundOnce();
+        }
+      },
     });
 
     return result.toTextStreamResponse({ headers });

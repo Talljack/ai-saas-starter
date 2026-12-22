@@ -1,10 +1,11 @@
 import { generateText } from "ai";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getPreset } from "@/config/site";
+import { getPreset, siteConfig } from "@/config/site";
 import { validatePromptInput } from "@/lib/ai/guardrails";
 import { buildDemoResponse, resolveAiModel } from "@/lib/ai/provider";
 import { consumeUserCredits, refundUserCredits } from "@/lib/credits/ledger";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { verifyApiKeyBearer } from "@/lib/supabase/api-keys";
 
 const bodySchema = z.object({
@@ -16,6 +17,10 @@ const bodySchema = z.object({
  * Public metered REST API endpoint authenticated via personal `ak_live_...` API keys.
  */
 export async function POST(request: Request) {
+  if (!siteConfig.features.apiKeys) {
+    return NextResponse.json({ error: "API access disabled." }, { status: 404 });
+  }
+
   const authHeader = request.headers.get("authorization") || "";
   const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
 
@@ -24,6 +29,14 @@ export async function POST(request: Request) {
     return NextResponse.json(
       { error: "Invalid or revoked API key. Pass Authorization: Bearer ak_live_..." },
       { status: 401 }
+    );
+  }
+
+  const rate = checkRateLimit(`v1:${verified.keyId || verified.userId}`, 60, 60_000);
+  if (!rate.ok) {
+    return NextResponse.json(
+      { error: "Rate limit exceeded (60 req/min per API key)." },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSec) } }
     );
   }
 

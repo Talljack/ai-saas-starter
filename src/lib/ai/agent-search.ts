@@ -111,8 +111,8 @@ export async function retrieveWebSources(
         {
           id: 4,
           title: "独立 AI SaaS 支付选型：Stripe vs Creem vs Lemon Squeezy",
-          url: "https://aetherkit.dev/pricing",
-          domain: "aetherkit.dev",
+          url: `${siteConfig.brand.domain}/pricing`,
+          domain: siteConfig.brand.domain.replace(/^https?:\/\//, ""),
           snippet:
             "Stripe 费率最低且可控性最强；Creem 与 Lemon Squeezy 作为 MoR 适合快速处理全球 VAT/销售税，二者可按地区组合。",
         },
@@ -145,8 +145,8 @@ export async function retrieveWebSources(
         {
           id: 4,
           title: "Global SaaS Payments: Stripe vs Creem vs Lemon Squeezy",
-          url: "https://aetherkit.dev/pricing",
-          domain: "aetherkit.dev",
+          url: `${siteConfig.brand.domain}/pricing`,
+          domain: siteConfig.brand.domain.replace(/^https?:\/\//, ""),
           snippet:
             "Stripe offers the lowest processing fees and full Billing Portal control, while MoR providers like Creem handle global VAT compliance automatically.",
         },
@@ -194,7 +194,10 @@ function buildDemoSynthesis(query: string): { answer: string; followups: string[
   };
 }
 
-export function createAgentSearchStream(query: string): ReadableStream<Uint8Array> {
+export function createAgentSearchStream(
+  query: string,
+  options?: { onError?: () => Promise<void> | void }
+): ReadableStream<Uint8Array> {
   const encoder = new TextEncoder();
   const startedAt = Date.now();
   const isZh = /[\u4e00-\u9fa5]/.test(query);
@@ -270,6 +273,7 @@ export function createAgentSearchStream(query: string): ReadableStream<Uint8Arra
         emit(controller, { type: "done", latencyMs: Date.now() - startedAt });
         controller.close();
       } catch (err) {
+        await options?.onError?.();
         controller.error(err);
       }
     },

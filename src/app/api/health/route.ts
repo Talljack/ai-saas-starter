@@ -1,27 +1,14 @@
 import { NextResponse } from "next/server";
 import { siteConfig } from "@/config/site";
-import { resolveAiModel } from "@/lib/ai/provider";
-import {
-  isResendConfigured,
-  isStripeConfigured,
-  isSupabaseAdminConfigured,
-  isSupabaseConfigured,
-} from "@/lib/supabase/config";
 
 export async function GET() {
-  const ai = resolveAiModel();
+  if (!siteConfig.monitoring.healthCheckEnabled) {
+    return NextResponse.json({ error: "Health check disabled." }, { status: 404 });
+  }
 
   return NextResponse.json({
     status: "ok",
-    brand: siteConfig.brand.name,
+    app: siteConfig.brand.slug,
     timestamp: new Date().toISOString(),
-    integrations: {
-      supabase: isSupabaseConfigured(),
-      supabaseAdmin: isSupabaseAdminConfigured(),
-      stripe: isStripeConfigured(),
-      resend: isResendConfigured(),
-      aiProvider: ai.provider,
-      aiModel: ai.modelId,
-    },
   });
 }

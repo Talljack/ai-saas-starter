@@ -55,8 +55,8 @@ export function buildCheckoutLineItem(
 }
 
 /**
- * Idempotent fulfillment of a paid Stripe Checkout session.
- * Returns early if the order is already marked `paid`, preventing duplicate credit grants on retries.
+ * Atomically & idempotently fulfills a paid Stripe Checkout session.
+ * Uses conditional UPDATE (`status <> 'paid'`) or ledger reference_id check to prevent double-fulfillment races.
  */
 export async function fulfillPaidOrder(params: {
   orderId?: string;
@@ -78,17 +78,8 @@ export async function fulfillPaidOrder(params: {
   }
 
   if (params.orderId) {
-    const { data: existing } = await admin
-      .from("orders")
-      .select("id, status")
-      .eq("id", params.orderId)
-      .maybeSingle();
-
-    if (existing?.status === "paid") {
-      return { fulfilled: false, reason: "already_paid" };
-    }
-
-    await admin
+    // Atomic conditional update: only one concurrent webhook delivery can transition pending -> paid
+    const { data: updated } = await admin
       .from("orders")
       .update({
         status: "paid",
@@ -96,7 +87,24 @@ export async function fulfillPaidOrder(params: {
         stripe_payment_intent_id: params.stripePaymentIntentId ?? null,
         paid_at: new Date().toISOString(),
       })
-      .eq("id", params.orderId);
+      .eq("id", params.orderId)
+      .neq("status", "paid")
+      .select("id");
+
+    if (!updated || updated.length === 0) {
+      return { fulfilled: false, reason: "already_paid" };
+    }
+  } else {
+    // Fallback idempotency when orderId is absent: check credit_ledger reference_id
+    const { data: existingLedger } = await admin
+      .from("credit_ledger")
+      .select("id")
+      .eq("reference_id", params.stripeSessionId)
+      .limit(1);
+
+    if (existingLedger && existingLedger.length > 0) {
+      return { fulfilled: false, reason: "already_fulfilled_session" };
+    }
   }
 
   const profileUpdates: Record<string, unknown> = {
@@ -141,6 +149,52 @@ export async function fulfillPaidOrder(params: {
   }
 
   return { fulfilled: true, reason: "ok" };
+}
+
+/**
+ * Idempotently refills recurring subscription credits on `invoice.payment_succeeded` (`subscription_cycle`).
+ */
+export async function fulfillRenewalInvoice(params: {
+  invoiceId: string;
+  stripeCustomerId: string;
+  interval?: "month" | "year" | null;
+}): Promise<{ granted: boolean; reason: string }> {
+  const admin = createAdminSupabaseClient();
+  if (!admin) return { granted: false, reason: "supabase_admin_not_configured" };
+
+  const { data: existing } = await admin
+    .from("credit_ledger")
+    .select("id")
+    .eq("reference_id", params.invoiceId)
+    .limit(1);
+
+  if (existing && existing.length > 0) {
+    return { granted: false, reason: "already_granted" };
+  }
+
+  const { data: profile } = await admin
+    .from("profiles")
+    .select("id")
+    .eq("stripe_customer_id", params.stripeCustomerId)
+    .maybeSingle();
+
+  if (!profile?.id) {
+    return { granted: false, reason: "customer_not_found" };
+  }
+
+  const credits =
+    params.interval === "year"
+      ? siteConfig.skus.yearly.creditsGranted
+      : siteConfig.skus.monthly.creditsGranted;
+
+  await grantUserCredits(
+    profile.id,
+    credits,
+    params.interval === "year" ? "renewal_yearly" : "renewal_monthly",
+    params.invoiceId
+  );
+
+  return { granted: true, reason: "ok" };
 }
 
 /**

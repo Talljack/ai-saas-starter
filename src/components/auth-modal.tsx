@@ -14,7 +14,11 @@ export default function AuthModal() {
   const { supabaseEnabled, signInDemo } = useAuth();
   const [open, setOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const [mode, setMode] = useState<"magic" | "password">("magic");
+  const canMagic = siteConfig.auth.providers.emailMagicLink;
+  const canPassword = siteConfig.auth.providers.emailPassword;
+  const [mode, setMode] = useState<"magic" | "password">(
+    canMagic ? "magic" : "password"
+  );
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
@@ -44,8 +48,10 @@ export default function AuthModal() {
   const handleOAuth = async (provider: "google" | "github") => {
     const supabase = createBrowserSupabaseClient();
     if (!supabase) {
-      signInDemo();
-      setOpen(false);
+      if (siteConfig.auth.demoModeFallback) {
+        signInDemo();
+        setOpen(false);
+      }
       return;
     }
     const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(
@@ -62,26 +68,28 @@ export default function AuthModal() {
     if (!email.trim()) return;
     const supabase = createBrowserSupabaseClient();
     if (!supabase) {
-      signInDemo();
-      setOpen(false);
+      if (siteConfig.auth.demoModeFallback) {
+        signInDemo();
+        setOpen(false);
+      }
       return;
     }
 
     setStatus("sending");
     setErrorMsg(null);
+    const nextPath = encodeURIComponent(window.location.pathname || "/app");
 
-    if (mode === "password") {
+    if (mode === "password" && canPassword) {
       const { error } = await supabase.auth.signInWithPassword({
         email: email.trim(),
         password,
       });
       if (error) {
-        // Fallback to signUp if account doesn't exist yet
         const signUpRes = await supabase.auth.signUp({
           email: email.trim(),
           password,
           options: {
-            emailRedirectTo: `${window.location.origin}/auth/callback?next=/app`,
+            emailRedirectTo: `${window.location.origin}/auth/callback?next=${nextPath}`,
           },
         });
         if (signUpRes.error) {
@@ -99,7 +107,7 @@ export default function AuthModal() {
     const { error } = await supabase.auth.signInWithOtp({
       email: email.trim(),
       options: {
-        emailRedirectTo: `${window.location.origin}/auth/callback?next=/app`,
+        emailRedirectTo: `${window.location.origin}/auth/callback?next=${nextPath}`,
       },
     });
 
@@ -185,80 +193,86 @@ export default function AuthModal() {
           )}
         </div>
 
-        <div className="my-5 flex items-center gap-3 text-xs text-[var(--text-secondary)]">
-          <div className="h-px flex-1 bg-[var(--border-hairline)]" />
-          <span>{dict.auth.orEmail}</span>
-          <div className="h-px flex-1 bg-[var(--border-hairline)]" />
-        </div>
+        {(canMagic || canPassword) && (
+          <>
+            <div className="my-5 flex items-center gap-3 text-xs text-[var(--text-secondary)]">
+              <div className="h-px flex-1 bg-[var(--border-hairline)]" />
+              <span>{dict.auth.orEmail}</span>
+              <div className="h-px flex-1 bg-[var(--border-hairline)]" />
+            </div>
 
-        <div className="mb-3 grid grid-cols-2 rounded-xl bg-[var(--bg-subtle)] p-1 text-xs font-semibold">
-          <button
-            type="button"
-            onClick={() => setMode("magic")}
-            className={cn(
-              "rounded-lg py-1.5 transition-colors duration-150",
-              mode === "magic"
-                ? "bg-[var(--bg-surface)] text-[var(--text-primary)]"
-                : "text-[var(--text-secondary)]"
+            {canMagic && canPassword && (
+              <div className="mb-3 grid grid-cols-2 rounded-xl bg-[var(--bg-subtle)] p-1 text-xs font-semibold">
+                <button
+                  type="button"
+                  onClick={() => setMode("magic")}
+                  className={cn(
+                    "rounded-lg py-1.5 transition-colors duration-150",
+                    mode === "magic"
+                      ? "bg-[var(--bg-surface)] text-[var(--text-primary)]"
+                      : "text-[var(--text-secondary)]"
+                  )}
+                >
+                  {locale === "zh" ? "免密魔法链接" : "Magic Link"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMode("password")}
+                  className={cn(
+                    "rounded-lg py-1.5 transition-colors duration-150",
+                    mode === "password"
+                      ? "bg-[var(--bg-surface)] text-[var(--text-primary)]"
+                      : "text-[var(--text-secondary)]"
+                  )}
+                >
+                  {locale === "zh" ? "邮箱密码登录" : "Email & Password"}
+                </button>
+              </div>
             )}
-          >
-            {locale === "zh" ? "免密魔法链接" : "Magic Link"}
-          </button>
-          <button
-            type="button"
-            onClick={() => setMode("password")}
-            className={cn(
-              "rounded-lg py-1.5 transition-colors duration-150",
-              mode === "password"
-                ? "bg-[var(--bg-surface)] text-[var(--text-primary)]"
-                : "text-[var(--text-secondary)]"
-            )}
-          >
-            {locale === "zh" ? "邮箱密码登录" : "Email & Password"}
-          </button>
-        </div>
 
-        <form onSubmit={handleEmailSubmit} className="space-y-3">
-          <input
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder={dict.auth.emailPlaceholder}
-            className="h-11 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:border-[var(--accent)] focus:outline-none"
-          />
-          {mode === "password" && (
-            <input
-              type="password"
-              required
-              minLength={6}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder={locale === "zh" ? "密码（至少 6 位）" : "Password (min 6 chars)"}
-              className="h-11 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:border-[var(--accent)] focus:outline-none"
-            />
-          )}
-          <button
-            type="submit"
-            disabled={status === "sending"}
-            className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[var(--text-primary)] px-4 text-sm font-semibold text-[var(--bg-canvas)] hover:opacity-90 disabled:opacity-50 transition-opacity duration-150"
-          >
-            {mode === "password" ? (
-              <KeyRound className="h-4 w-4" />
-            ) : (
-              <Mail className="h-4 w-4" />
-            )}
-            <span>
-              {status === "sending"
-                ? dict.auth.sending
-                : mode === "password"
-                  ? locale === "zh"
-                    ? "登录 / 注册"
-                    : "Sign in or Sign up"
-                  : dict.auth.sendMagicLink}
-            </span>
-          </button>
-        </form>
+            <form onSubmit={handleEmailSubmit} className="space-y-3">
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder={dict.auth.emailPlaceholder}
+                className="h-11 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:border-[var(--accent)] focus:outline-none"
+              />
+              {mode === "password" && canPassword && (
+                <input
+                  type="password"
+                  required
+                  minLength={6}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder={locale === "zh" ? "密码（至少 6 位）" : "Password (min 6 chars)"}
+                  className="h-11 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:border-[var(--accent)] focus:outline-none"
+                />
+              )}
+              <button
+                type="submit"
+                disabled={status === "sending"}
+                className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[var(--text-primary)] px-4 text-sm font-semibold text-[var(--bg-canvas)] hover:opacity-90 disabled:opacity-50 transition-opacity duration-150"
+              >
+                {mode === "password" && canPassword ? (
+                  <KeyRound className="h-4 w-4" />
+                ) : (
+                  <Mail className="h-4 w-4" />
+                )}
+                <span>
+                  {status === "sending"
+                    ? dict.auth.sending
+                    : mode === "password" && canPassword
+                      ? locale === "zh"
+                        ? "登录 / 注册"
+                        : "Sign in or Sign up"
+                      : dict.auth.sendMagicLink}
+                </span>
+              </button>
+            </form>
+          </>
+        )}
 
         {status === "sent" && (
           <p className="mt-3 text-sm text-emerald-700 dark:text-emerald-400">

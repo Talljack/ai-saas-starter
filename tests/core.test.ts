@@ -17,6 +17,7 @@ import {
   refundUserCredits,
   resetMemoryLedgerForTests,
 } from "../src/lib/credits/ledger.ts";
+import { checkRateLimit, resetRateLimitsForTests } from "../src/lib/rate-limit.ts";
 import { en } from "../src/lib/i18n/en.ts";
 import { zh } from "../src/lib/i18n/zh.ts";
 
@@ -138,4 +139,14 @@ test("optional Agent Search decomposes queries and retrieves grounded sources", 
   const res = await retrieveWebSources("Compare Stripe vs Creem");
   assert.ok(res.sources.length >= 3);
   assert.equal(res.sources[0].id, 1);
+});
+
+test("sliding window rate limiter enforces caps cleanly", () => {
+  resetRateLimitsForTests();
+  const key = "test:ip";
+  assert.equal(checkRateLimit(key, 2, 60_000).ok, true);
+  assert.equal(checkRateLimit(key, 2, 60_000).ok, true);
+  const blocked = checkRateLimit(key, 2, 60_000);
+  assert.equal(blocked.ok, false);
+  assert.equal(blocked.remaining, 0);
 });

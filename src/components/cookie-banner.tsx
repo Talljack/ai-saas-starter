@@ -5,28 +5,36 @@ import React, { useEffect, useState } from "react";
 import { siteConfig } from "@/config/site";
 import { useI18n } from "@/lib/i18n/provider";
 
-const COOKIE_CONSENT_KEY = "aetherkit_cookie_consent";
+export const COOKIE_CONSENT_KEY = "aetherkit_cookie_consent";
+export const COOKIE_CONSENT_EVENT = "aetherkit:cookie-consent";
 
 export default function CookieBanner() {
   const { locale } = useI18n();
   const isZh = locale === "zh";
   const [visible, setVisible] = useState(false);
 
+  const hasOptionalAnalytics = Boolean(
+    siteConfig.monitoring.plausibleDomain?.trim() ||
+      siteConfig.monitoring.gaMeasurementId?.trim()
+  );
+
   useEffect(() => {
-    if (!siteConfig.features.cookieConsent) return;
+    // Auto-hide when disabled or when no optional tracking scripts are configured
+    if (!siteConfig.features.cookieConsent || !hasOptionalAnalytics) return;
     try {
       const saved = localStorage.getItem(COOKIE_CONSENT_KEY);
       if (!saved) setVisible(true);
     } catch {
       // ignore
     }
-  }, []);
+  }, [hasOptionalAnalytics]);
 
   if (!visible) return null;
 
   const choose = (choice: "accepted" | "essential") => {
     try {
       localStorage.setItem(COOKIE_CONSENT_KEY, choice);
+      window.dispatchEvent(new CustomEvent(COOKIE_CONSENT_EVENT, { detail: choice }));
     } catch {
       // ignore
     }
@@ -37,12 +45,12 @@ export default function CookieBanner() {
     <div
       role="region"
       aria-label="Cookie consent"
-      className="fixed bottom-5 left-5 z-30 max-w-sm rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-4 shadow-2xl"
+      className="fixed bottom-20 left-4 right-4 sm:bottom-5 sm:left-5 sm:right-auto z-30 max-w-sm rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-4 shadow-2xl"
     >
       <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
         {isZh
-          ? "我们使用必要的 Cookie 维持登录与语言偏好。"
-          : "We use essential cookies for authentication and locale preferences."}{" "}
+          ? "我们使用必要的 Cookie 维持登录，并在你同意后启用匿名访问统计。"
+          : "We use essential cookies for auth and enable anonymous analytics only with your consent."}{" "}
         <Link href="/privacy" className="underline text-[var(--text-primary)]">
           {isZh ? "隐私政策" : "Privacy"}
         </Link>

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getSku } from "@/config/site";
+import { getSku, siteConfig } from "@/config/site";
 import { buildCheckoutLineItem, getStripeClient } from "@/lib/billing/stripe";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -12,6 +12,10 @@ const checkoutSchema = z.object({
 });
 
 export async function POST(request: Request) {
+  if (!siteConfig.billing.enabled) {
+    return NextResponse.json({ error: "Billing is disabled." }, { status: 404 });
+  }
+
   let body: unknown;
   try {
     body = await request.json();
@@ -87,7 +91,7 @@ export async function POST(request: Request) {
     customer: stripeCustomerId,
     customer_email: stripeCustomerId ? undefined : user.email ?? undefined,
     line_items: [buildCheckoutLineItem(sku)],
-    allow_promotion_codes: true,
+    allow_promotion_codes: siteConfig.billing.allowPromotionCodes,
     success_url: `${appUrl}/dashboard?checkout=success&sku=${sku.id}`,
     cancel_url: `${appUrl}/pricing?checkout=canceled`,
     metadata: {

@@ -115,9 +115,8 @@ export const siteConfig = {
     adminConsole: true,
     newsletter: true,
     roiCalculator: true,
-    testimonials: true,
+    testimonials: false,
     changelog: true,
-    feedbackWidget: true,
     cookieConsent: true,
   },
 

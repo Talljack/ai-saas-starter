@@ -1,5 +1,5 @@
 -- ==============================================================================
--- AetherKit AI SaaS Starter — Complete Supabase Production Migration
+-- AetherKit AI SaaS Starter — Complete Supabase Production Migration (Canonical)
 -- Tables: profiles, orders, credit_ledger, ai_generations, api_keys,
 --         user_files, newsletter_subscribers + Storage bucket + RLS + RPCs
 -- ==============================================================================
@@ -35,6 +35,36 @@ create policy "Users can update own safe profile fields"
   on public.profiles for update
   using (auth.uid() = id)
   with check (auth.uid() = id);
+
+-- Column-level privilege lockdown: authenticated users can ONLY update safe profile columns
+revoke update on public.profiles from authenticated;
+grant update (full_name, avatar_url, locale) on public.profiles to authenticated;
+
+-- Defense-in-depth trigger preventing non-service_role changes to privileged columns
+create or replace function public.guard_profile_privileged_columns()
+returns trigger
+language plpgsql
+as $$
+begin
+  if current_setting('request.jwt.claim.role', true) is distinct from 'service_role' then
+    if new.role is distinct from old.role
+      or new.plan is distinct from old.plan
+      or new.credit_balance is distinct from old.credit_balance
+      or new.subscription_status is distinct from old.subscription_status
+      or new.stripe_customer_id is distinct from old.stripe_customer_id
+      or new.stripe_subscription_id is distinct from old.stripe_subscription_id
+    then
+      raise exception 'Forbidden: privileged profile fields can only be modified by service_role';
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_guard_profile_privileged_columns on public.profiles;
+create trigger trg_guard_profile_privileged_columns
+  before update on public.profiles
+  for each row execute procedure public.guard_profile_privileged_columns();
 
 -- Enable Realtime on profiles so credit balance updates live in UI
 do $$
@@ -109,6 +139,7 @@ create table if not exists public.credit_ledger (
 );
 
 create index if not exists idx_credit_ledger_user on public.credit_ledger (user_id, created_at desc);
+create index if not exists idx_credit_ledger_ref on public.credit_ledger (reference_id) where reference_id is not null;
 alter table public.credit_ledger enable row level security;
 
 drop policy if exists "Users can view own credit ledger" on public.credit_ledger;
@@ -193,10 +224,10 @@ create policy "Users can delete own files"
   on public.user_files for delete
   using (auth.uid() = user_id);
 
--- Storage bucket 'uploads' + owner-scoped folder RLS
+-- Storage bucket 'uploads' + owner-scoped folder RLS (5 MB limit aligned with API)
 insert into storage.buckets (id, name, public, file_size_limit)
-values ('uploads', 'uploads', false, 10485760)
-on conflict (id) do nothing;
+values ('uploads', 'uploads', false, 5242880)
+on conflict (id) do update set file_size_limit = 5242880;
 
 drop policy if exists "Users can upload own files" on storage.objects;
 create policy "Users can upload own files"
@@ -233,24 +264,57 @@ create table if not exists public.newsletter_subscribers (
 
 alter table public.newsletter_subscribers enable row level security;
 
--- 8. Atomic Credit RPCs (service_role only)
+-- 8. Atomic Credit RPCs (strictly restricted to service_role)
 create or replace function public.consume_credits(
   p_user_id uuid,
   p_cost integer,
   p_reason text default 'ai_generation',
-  p_reference_id text default null
+  p_reference_id text default null,
+  p_free_daily_limit integer default 10,
+  p_pro_daily_limit integer default 100
 )
-returns table (ok boolean, balance integer)
+returns table (ok boolean, balance integer, reason_code text)
 language plpgsql
 security definer
 set search_path = public
 as $$
 declare
+  v_plan text;
   v_balance integer;
+  v_daily_count integer;
+  v_daily_limit integer;
 begin
   if p_cost <= 0 then
     select credit_balance into v_balance from public.profiles where id = p_user_id;
-    return query select true, coalesce(v_balance, 0);
+    return query select true, coalesce(v_balance, 0), 'ok'::text;
+    return;
+  end if;
+
+  select plan, credit_balance into v_plan, v_balance
+  from public.profiles
+  where id = p_user_id
+  for update;
+
+  if not found then
+    return query select false, 0, 'profile_not_found'::text;
+    return;
+  end if;
+
+  v_daily_limit := case when v_plan = 'free' then p_free_daily_limit else p_pro_daily_limit end;
+
+  select count(*) into v_daily_count
+  from public.credit_ledger
+  where user_id = p_user_id
+    and delta < 0
+    and created_at >= date_trunc('day', now());
+
+  if v_daily_count >= v_daily_limit then
+    return query select false, v_balance, 'daily_limit_reached'::text;
+    return;
+  end if;
+
+  if v_balance < p_cost then
+    return query select false, v_balance, 'insufficient_credits'::text;
     return;
   end if;
 
@@ -258,19 +322,12 @@ begin
   set credit_balance = credit_balance - p_cost,
       updated_at = now()
   where id = p_user_id
-    and credit_balance >= p_cost
   returning credit_balance into v_balance;
-
-  if not found then
-    select credit_balance into v_balance from public.profiles where id = p_user_id;
-    return query select false, coalesce(v_balance, 0);
-    return;
-  end if;
 
   insert into public.credit_ledger (user_id, delta, balance_after, reason, reference_id)
   values (p_user_id, -p_cost, v_balance, p_reason, p_reference_id);
 
-  return query select true, v_balance;
+  return query select true, v_balance, 'ok'::text;
 end;
 $$;
 
@@ -288,6 +345,10 @@ as $$
 declare
   v_balance integer;
 begin
+  if p_amount <= 0 then
+    raise exception 'grant_credits amount must be positive';
+  end if;
+
   update public.profiles
   set credit_balance = credit_balance + p_amount,
       updated_at = now()
@@ -302,3 +363,10 @@ begin
   return coalesce(v_balance, 0);
 end;
 $$;
+
+-- Strictly revoke public/anon/authenticated execution on SECURITY DEFINER credit RPCs
+revoke all on function public.consume_credits(uuid, integer, text, text, integer, integer) from public, anon, authenticated;
+grant execute on function public.consume_credits(uuid, integer, text, text, integer, integer) to service_role;
+
+revoke all on function public.grant_credits(uuid, integer, text, text) from public, anon, authenticated;
+grant execute on function public.grant_credits(uuid, integer, text, text) to service_role;

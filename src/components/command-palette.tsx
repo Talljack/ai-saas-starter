@@ -7,17 +7,21 @@ import { siteConfig } from "@/config/site";
 import { OPEN_COMMAND_EVENT } from "@/lib/auth/events";
 import { useI18n } from "@/lib/i18n/provider";
 import { useTheme } from "@/lib/theme/provider";
+import { cn } from "@/lib/utils";
 
 export default function CommandPalette() {
   const router = useRouter();
-  const { dict, toggleLocale } = useI18n();
+  const { dict, locale, toggleLocale } = useI18n();
+  const isZh = locale === "zh";
   const { theme, toggleTheme } = useTheme();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
     const onOpen = () => {
       setQuery("");
+      setActiveIndex(0);
       setOpen(true);
     };
     const onKeyDown = (e: KeyboardEvent) => {
@@ -38,13 +42,17 @@ export default function CommandPalette() {
 
   const items = useMemo(
     () => [
-      {
-        id: "studio",
-        group: dict.command.groupPages,
-        label: dict.command.openStudio,
-        icon: Sparkles,
-        run: () => router.push("/app"),
-      },
+      ...(siteConfig.features.aiStudio
+        ? [
+            {
+              id: "studio",
+              group: dict.command.groupPages,
+              label: dict.command.openStudio,
+              icon: Sparkles,
+              run: () => router.push("/app"),
+            },
+          ]
+        : []),
       ...(siteConfig.features.agentSearch
         ? [
             {
@@ -52,8 +60,12 @@ export default function CommandPalette() {
               group: dict.command.groupPages,
               label:
                 query.trim().length > 1
-                  ? `Agent Search: "${query.trim()}"`
-                  : "Agent Search (/search)",
+                  ? isZh
+                    ? `Agent 搜索：「${query.trim()}」`
+                    : `Agent Search: "${query.trim()}"`
+                  : isZh
+                    ? "打开 Agent 联网搜索"
+                    : "Open Agent Search",
               icon: Search,
               run: () =>
                 router.push(
@@ -64,36 +76,52 @@ export default function CommandPalette() {
             },
           ]
         : []),
-      {
-        id: "dashboard",
-        group: dict.command.groupPages,
-        label: dict.command.openDashboard,
-        icon: ArrowRight,
-        run: () => router.push("/dashboard"),
-      },
-      {
-        id: "pricing",
-        group: dict.command.groupPages,
-        label: dict.command.openPricing,
-        icon: ArrowRight,
-        run: () => router.push("/pricing"),
-      },
-      {
-        id: "theme",
-        group: dict.command.groupActions,
-        label: dict.command.switchTheme,
-        icon: theme === "dark" ? Sun : Moon,
-        run: () => toggleTheme(),
-      },
-      {
-        id: "lang",
-        group: dict.command.groupActions,
-        label: dict.command.switchLang,
-        icon: Globe,
-        run: () => toggleLocale(),
-      },
+      ...(siteConfig.auth.enabled
+        ? [
+            {
+              id: "dashboard",
+              group: dict.command.groupPages,
+              label: dict.command.openDashboard,
+              icon: ArrowRight,
+              run: () => router.push("/dashboard"),
+            },
+          ]
+        : []),
+      ...(siteConfig.billing.enabled
+        ? [
+            {
+              id: "pricing",
+              group: dict.command.groupPages,
+              label: dict.command.openPricing,
+              icon: ArrowRight,
+              run: () => router.push("/pricing"),
+            },
+          ]
+        : []),
+      ...(siteConfig.theme.allowToggle
+        ? [
+            {
+              id: "theme",
+              group: dict.command.groupActions,
+              label: dict.command.switchTheme,
+              icon: theme === "dark" ? Sun : Moon,
+              run: () => toggleTheme(),
+            },
+          ]
+        : []),
+      ...(siteConfig.i18n.enabled
+        ? [
+            {
+              id: "lang",
+              group: dict.command.groupActions,
+              label: dict.command.switchLang,
+              icon: Globe,
+              run: () => toggleLocale(),
+            },
+          ]
+        : []),
     ],
-    [dict, query, router, theme, toggleTheme, toggleLocale]
+    [dict, isZh, query, router, theme, toggleTheme, toggleLocale]
   );
 
   const filtered = items.filter((item) => {
@@ -101,7 +129,29 @@ export default function CommandPalette() {
     return item.label.toLowerCase().includes(query.trim().toLowerCase());
   });
 
+  useEffect(() => {
+    setActiveIndex(0);
+  }, [query, open]);
+
   if (!open) return null;
+
+  const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (filtered.length === 0) return;
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setActiveIndex((prev) => (prev + 1) % filtered.length);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setActiveIndex((prev) => (prev - 1 + filtered.length) % filtered.length);
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      const chosen = filtered[activeIndex] ?? filtered[0];
+      if (chosen) {
+        chosen.run();
+        setOpen(false);
+      }
+    }
+  };
 
   return (
     <div
@@ -121,6 +171,7 @@ export default function CommandPalette() {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={handleInputKeyDown}
             placeholder={dict.command.placeholder}
             className="h-8 w-full bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none"
           />
@@ -141,17 +192,22 @@ export default function CommandPalette() {
             </p>
           ) : (
             <ul className="space-y-1">
-              {filtered.map((item) => {
+              {filtered.map((item, idx) => {
                 const Icon = item.icon;
+                const active = idx === activeIndex;
                 return (
                   <li key={item.id}>
                     <button
                       type="button"
+                      onMouseEnter={() => setActiveIndex(idx)}
                       onClick={() => {
                         item.run();
                         setOpen(false);
                       }}
-                      className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors duration-150"
+                      className={cn(
+                        "flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm font-medium text-[var(--text-primary)] transition-colors duration-150",
+                        active ? "bg-[var(--bg-subtle)]" : "hover:bg-[var(--bg-subtle)]"
+                      )}
                     >
                       <span className="flex items-center gap-2.5">
                         <Icon className="h-4 w-4 text-[var(--accent)]" />

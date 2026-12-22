@@ -1,16 +1,23 @@
 "use client";
 
 import { Check, ShieldCheck } from "lucide-react";
-import { useRouter } from "next/navigation";
-import React, { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import React, { Suspense, useEffect, useState } from "react";
 import { siteConfig, type SkuId } from "@/config/site";
 import { openAuthModal } from "@/lib/auth/events";
+import { useAuth } from "@/lib/auth/provider";
 import { useI18n } from "@/lib/i18n/provider";
 import { cn, formatUsd } from "@/lib/utils";
 
-export function PricingSection() {
+const PENDING_SKU_KEY = "aetherkit_pending_checkout_sku";
+
+function PricingSectionInner() {
   const router = useRouter();
-  const { dict } = useI18n();
+  const searchParams = useSearchParams();
+  const checkoutCanceled = searchParams.get("checkout") === "canceled";
+  const { dict, locale } = useI18n();
+  const isZh = locale === "zh";
+  const { user } = useAuth();
   const [interval, setInterval] = useState<"monthly" | "yearly">("yearly");
   const [loadingSku, setLoadingSku] = useState<SkuId | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -18,6 +25,21 @@ export function PricingSection() {
   const proSku = interval === "yearly" ? siteConfig.skus.yearly : siteConfig.skus.monthly;
   const lifetimeSku = siteConfig.skus.lifetime;
   const topupSku = siteConfig.skus.credits_500;
+  const yearlyMonthlyEquiv = (siteConfig.skus.yearly.priceCents / 100 / 12).toFixed(2);
+
+  useEffect(() => {
+    if (!user || user.isDemo) return;
+    try {
+      const pending = sessionStorage.getItem(PENDING_SKU_KEY) as SkuId | null;
+      if (pending && pending in siteConfig.skus) {
+        sessionStorage.removeItem(PENDING_SKU_KEY);
+        void handleCheckout(pending);
+      }
+    } catch {
+      // ignore
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
 
   const handleCheckout = async (skuId: SkuId) => {
     setLoadingSku(skuId);
@@ -36,6 +58,11 @@ export function PricingSection() {
         if (data.demoMode) {
           setFeedback(dict.pricing.demoCheckoutNotice);
         } else {
+          try {
+            sessionStorage.setItem(PENDING_SKU_KEY, skuId);
+          } catch {
+            // ignore
+          }
           openAuthModal(dict.auth.authRequiredNotice);
         }
         return;
@@ -104,6 +131,14 @@ export function PricingSection() {
         </div>
       </div>
 
+      {checkoutCanceled && !feedback && (
+        <div className="mt-6 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-3 text-sm text-[var(--text-secondary)]">
+          {isZh
+            ? "支付已取消，未产生任何扣费。如需先小额试用，可随时选购下方 $5 / 500 积分加油包（7 天无理由退款）。"
+            : "Checkout was canceled — no charge was made. You can also start small with the $5 credit pack below (7-day money-back guarantee)."}
+        </div>
+      )}
+
       {feedback && (
         <div className="mt-6 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-200">
           {feedback}
@@ -154,20 +189,30 @@ export function PricingSection() {
           <div className="flex h-full flex-col justify-between rounded-[0.95rem] bg-[var(--bg-surface)] p-7">
             <div className="space-y-5">
               <div className="space-y-1.5">
-                <h3 className="text-lg font-bold text-[var(--text-primary)]">
-                  {dict.pricing.plans.pro.name}
-                </h3>
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-lg font-bold text-[var(--text-primary)]">
+                    {dict.pricing.plans.pro.name}
+                  </h3>
+                  <span className="rounded-md bg-[var(--cta-bg)] px-2 py-0.5 text-[11px] font-semibold text-[var(--cta-text)] whitespace-nowrap">
+                    {isZh ? "最受欢迎" : "Most Popular"}
+                  </span>
+                </div>
                 <p className="text-sm text-[var(--text-secondary)]">
                   {dict.pricing.plans.pro.description}
                 </p>
               </div>
-              <div className="flex items-baseline gap-1.5">
+              <div className="flex items-baseline gap-2">
                 <span className="text-4xl font-extrabold tracking-tight tabular-nums text-[var(--text-primary)]">
                   {formatUsd(proSku.priceCents)}
                 </span>
                 <span className="text-sm text-[var(--text-secondary)]">
                   {interval === "yearly" ? dict.pricing.perYear : dict.pricing.perMonth}
                 </span>
+                {interval === "yearly" && (
+                  <span className="text-xs font-mono text-emerald-600 dark:text-emerald-400">
+                    (${yearlyMonthlyEquiv}/mo)
+                  </span>
+                )}
               </div>
               <ul className="space-y-3 border-t border-[var(--border-hairline)] pt-5">
                 {dict.pricing.plans.pro.features.map((feat) => (
@@ -258,29 +303,57 @@ export function PricingSection() {
         </button>
       </div>
 
-      {/* Feature Comparison Matrix */}
+      {/* Feature Comparison Matrix (Localized & Aligned 1:1 with Server Quotas) */}
       <div className="mt-10 overflow-x-auto rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
         <table className="w-full min-w-[560px] border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
               <th className="px-5 py-3.5 font-semibold text-[var(--text-primary)]">
-                Capability
+                {isZh ? "核心能力与配额" : "Capability & Quota"}
               </th>
-              <th className="px-4 py-3.5 text-center font-medium">Starter</th>
+              <th className="px-4 py-3.5 text-center font-medium">
+                {dict.pricing.plans.free.name}
+              </th>
               <th className="px-4 py-3.5 text-center font-semibold text-[var(--text-primary)]">
-                Pro
+                {dict.pricing.plans.pro.name}
               </th>
-              <th className="px-4 py-3.5 text-center font-medium">Lifetime</th>
+              <th className="px-4 py-3.5 text-center font-medium">
+                {dict.pricing.plans.lifetime.name}
+              </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--border-hairline)]">
             {[
-              ["AI Workflow Studio (Markdown + Abort)", "10/day", "100/day", "100/day"],
-              ["Optional Agent Search (/search)", "Trial", "Included", "Included"],
-              ["Personal API Keys (/api/v1/generate)", "1 key", "Unlimited", "Unlimited"],
-              ["Supabase Storage Uploads (RLS)", "50 MB", "5 GB", "10 GB"],
-              ["Realtime Credit Sync & Billing Portal", "Included", "Included", "Included"],
-              ["Lifetime Downgrade Protection", "—", "—", "Permanent"],
+              [
+                isZh ? "每日 AI / Agent 调用上限" : "Daily AI & Agent Runs",
+                `${siteConfig.quotas.freeDailyLimit}/${isZh ? "天" : "day"}`,
+                `${siteConfig.quotas.proDailyLimit}/${isZh ? "天" : "day"}`,
+                `${siteConfig.quotas.proDailyLimit}/${isZh ? "天" : "day"}`,
+              ],
+              [
+                isZh ? "个人 API 密钥 (/api/v1/generate)" : "Personal API Keys (/api/v1)",
+                isZh ? "1 个" : "1 key",
+                isZh ? "不限量" : "Unlimited",
+                isZh ? "不限量" : "Unlimited",
+              ],
+              [
+                isZh ? "Supabase Storage 文件存储 (≤5MB/个)" : "Supabase Storage (≤5 MB/file)",
+                isZh ? "5 个文件" : "5 files",
+                isZh ? "100 个文件" : "100 files",
+                isZh ? "100 个文件" : "100 files",
+              ],
+              [
+                isZh ? "实时积分同步与 Stripe 账单门户" : "Realtime Sync & Billing Portal",
+                isZh ? "包含" : "Included",
+                isZh ? "包含" : "Included",
+                isZh ? "包含" : "Included",
+              ],
+              [
+                isZh ? "终身会员防误降级保护" : "Lifetime Downgrade Protection",
+                "—",
+                "—",
+                isZh ? "永久生效" : "Permanent",
+              ],
             ].map(([label, free, pro, life]) => (
               <tr key={label}>
                 <td className="px-5 py-3 text-[var(--text-primary)]">{label}</td>
@@ -313,5 +386,13 @@ export function PricingSection() {
         </span>
       </div>
     </section>
+  );
+}
+
+export function PricingSection() {
+  return (
+    <Suspense fallback={null}>
+      <PricingSectionInner />
+    </Suspense>
   );
 }

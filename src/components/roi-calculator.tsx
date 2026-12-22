@@ -1,6 +1,9 @@
 "use client";
 
+import { ArrowRight } from "lucide-react";
+import Link from "next/link";
 import React, { useState } from "react";
+import { siteConfig } from "@/config/site";
 import { useI18n } from "@/lib/i18n/provider";
 
 export function RoiCalculator() {
@@ -9,7 +12,8 @@ export function RoiCalculator() {
   const [paidUsers, setPaidUsers] = useState(250);
   const [runsPerUser, setRunsPerUser] = useState(80);
 
-  const monthlyRevenue = paidUsers * 9;
+  const monthlyPrice = siteConfig.skus.monthly.priceCents / 100;
+  const monthlyRevenue = Math.round(paidUsers * monthlyPrice);
   const estimatedLlmCost = Math.round(paidUsers * runsPerUser * 0.0025);
   const stripeFees = Math.round(monthlyRevenue * 0.029 + paidUsers * 0.3);
   const netProfit = Math.max(0, monthlyRevenue - estimatedLlmCost - stripeFees);
@@ -38,7 +42,9 @@ export function RoiCalculator() {
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-sm">
                   <label htmlFor="calc-users" className="font-medium text-[var(--text-primary)]">
-                    {isZh ? "付费 Pro 用户数 ($9/月)" : "Paid Pro subscribers ($9/mo)"}
+                    {isZh
+                      ? `付费 Pro 用户数 ($${monthlyPrice}/月)`
+                      : `Paid Pro subscribers ($${monthlyPrice}/mo)`}
                   </label>
                   <span className="font-mono font-bold tabular-nums text-[var(--text-primary)]">
                     {paidUsers.toLocaleString()}
@@ -115,6 +121,18 @@ export function RoiCalculator() {
                 {marginPct}%
               </p>
             </div>
+
+            {siteConfig.billing.enabled && (
+              <div className="col-span-2 pt-1">
+                <Link
+                  href="/pricing"
+                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[var(--cta-bg)] px-5 text-sm font-semibold text-[var(--cta-text)] hover:bg-[var(--cta-hover)] transition-colors duration-150"
+                >
+                  <span>{isZh ? "查看定价并上线收款" : "View plans & start monetizing"}</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            )}
           </div>
         </div>
       </div>

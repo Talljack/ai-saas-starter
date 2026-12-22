@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { z } from "zod";
 import { siteConfig } from "@/config/site";
+import { hashClientIp } from "@/lib/ai/guardrails";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { isResendConfigured } from "@/lib/supabase/config";
 
@@ -12,6 +14,19 @@ const subscribeSchema = z.object({
 });
 
 export async function POST(request: Request) {
+  if (!siteConfig.features.newsletter) {
+    return NextResponse.json({ error: "Newsletter disabled." }, { status: 404 });
+  }
+
+  const ip = (request.headers.get("x-forwarded-for") || "127.0.0.1").split(",")[0].trim();
+  const limit = checkRateLimit(`newsletter:${hashClientIp(ip)}`, 5, 60_000);
+  if (!limit.ok) {
+    return NextResponse.json(
+      { error: "Too many requests. Please try again shortly." },
+      { status: 429 }
+    );
+  }
+
   let body: unknown;
   try {
     body = await request.json();
@@ -31,18 +46,27 @@ export async function POST(request: Request) {
   const normalizedEmail = email.trim().toLowerCase();
 
   const admin = createAdminSupabaseClient();
+  let isNewSubscriber = true;
   if (admin) {
-    await admin.from("newsletter_subscribers").upsert(
-      {
+    const { data: existing } = await admin
+      .from("newsletter_subscribers")
+      .select("id")
+      .eq("email", normalizedEmail)
+      .maybeSingle();
+
+    if (existing) {
+      isNewSubscriber = false;
+    } else {
+      await admin.from("newsletter_subscribers").insert({
         email: normalizedEmail,
         locale,
         source,
-      },
-      { onConflict: "email" }
-    );
+      });
+    }
   }
 
-  if (isResendConfigured()) {
+  // Only send Resend welcome email on brand-new inserts (prevents email-bombing duplicates)
+  if (isNewSubscriber && isResendConfigured()) {
     try {
       const resend = new Resend(process.env.RESEND_API_KEY!);
       const from =

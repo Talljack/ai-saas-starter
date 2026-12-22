@@ -1,3 +1,4 @@
+import { siteConfig } from "../../config/site.ts";
 import { en, type Dictionary } from "./en";
 import { zh } from "./zh";
 
@@ -9,7 +10,10 @@ export const LOCALE_COOKIE = "aetherkit_locale";
 export const dictionaries: Record<Locale, Dictionary> = { en, zh };
 
 export function normalizeLocale(input?: string | null): Locale {
-  if (!input) return "en";
+  if (!siteConfig.i18n.enabled) {
+    return siteConfig.i18n.defaultLocale;
+  }
+  if (!input) return siteConfig.i18n.defaultLocale;
   return input.toLowerCase().startsWith("zh") ? "zh" : "en";
 }
 

@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { siteConfig } from "@/config/site";
+import { hashClientIp } from "@/lib/ai/guardrails";
 import { logEvent } from "@/lib/monitoring/logger";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 const errorSchema = z.object({
   message: z.string().min(1).max(1000),
@@ -12,6 +14,12 @@ const errorSchema = z.object({
 export async function POST(request: Request) {
   if (!siteConfig.monitoring.clientErrorReporting) {
     return NextResponse.json({ recorded: false }, { status: 204 });
+  }
+
+  const ip = (request.headers.get("x-forwarded-for") || "127.0.0.1").split(",")[0].trim();
+  const limit = checkRateLimit(`err:${hashClientIp(ip)}`, 15, 60_000);
+  if (!limit.ok) {
+    return NextResponse.json({ recorded: false }, { status: 429 });
   }
 
   let body: unknown;

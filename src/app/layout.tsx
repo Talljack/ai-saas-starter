@@ -28,6 +28,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     metadataBase: new URL(appUrl),
+    alternates: {
+      canonical: "./",
+    },
     title: {
       default: dict.meta.title,
       template: `%s | ${siteConfig.brand.name}`,
@@ -58,12 +61,27 @@ export default async function RootLayout({
   const initialLocale = normalizeLocale(cookieStore.get(LOCALE_COOKIE)?.value);
   const appUrl = getAppUrl();
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: siteConfig.brand.name,
-    url: appUrl,
-  };
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: siteConfig.brand.name,
+      url: appUrl,
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      name: siteConfig.brand.name,
+      applicationCategory: "DeveloperApplication",
+      operatingSystem: "Web",
+      url: appUrl,
+      offers: {
+        "@type": "Offer",
+        price: String(siteConfig.skus.monthly.priceCents / 100),
+        priceCurrency: "USD",
+      },
+    },
+  ];
 
   return (
     <html

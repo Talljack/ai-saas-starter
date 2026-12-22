@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { siteConfig } from "@/config/site";
 import { getUserLedgerSnapshot } from "@/lib/credits/ledger";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -13,7 +14,7 @@ export async function GET() {
         exportedAt: new Date().toISOString(),
         mode: "demo",
         profile: {
-          email: "founder@aetherkit.dev",
+          email: siteConfig.brand.supportEmail,
           plan: demo.plan,
           creditBalance: demo.balance,
         },
@@ -25,7 +26,7 @@ export async function GET() {
         status: 200,
         headers: {
           "Content-Type": "application/json; charset=utf-8",
-          "Content-Disposition": 'attachment; filename="aetherkit-export.json"',
+          "Content-Disposition": `attachment; filename="${siteConfig.brand.slug}-export.json"`,
         },
       });
     }

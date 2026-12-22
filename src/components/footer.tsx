@@ -7,7 +7,7 @@ import { siteConfig } from "@/config/site";
 import { useI18n } from "@/lib/i18n/provider";
 
 export function Footer() {
-  const { dict } = useI18n();
+  const { dict, locale } = useI18n();
   const year = new Date().getFullYear();
 
   return (
@@ -63,7 +63,7 @@ export function Footer() {
               {siteConfig.features.changelog && (
                 <li>
                   <Link href="/changelog" className="hover:text-[var(--text-primary)] transition-colors">
-                    Changelog
+                    {locale === "zh" ? "更新日志" : "Changelog"}
                   </Link>
                 </li>
               )}

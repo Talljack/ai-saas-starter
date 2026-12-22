@@ -12,6 +12,7 @@ import {
   Sparkles,
   Square,
 } from "lucide-react";
+import Link from "next/link";
 import React, { useEffect, useRef, useState } from "react";
 import { MarkdownView } from "@/components/markdown-view";
 import { siteConfig } from "@/config/site";
@@ -48,6 +49,7 @@ export function AgentSearchPanel({
   const [followups, setFollowups] = useState<string[]>([]);
   const [latencyMs, setLatencyMs] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [needsUpgrade, setNeedsUpgrade] = useState(false);
   const [copied, setCopied] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
   const hasAutoRun = useRef(false);
@@ -74,6 +76,7 @@ export function AgentSearchPanel({
     abortRef.current = controller;
     setRunning(true);
     setError(null);
+    setNeedsUpgrade(false);
     setSteps([]);
     setSources([]);
     setAnswer("");
@@ -101,6 +104,7 @@ export function AgentSearchPanel({
 
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
+        if (res.status === 402) setNeedsUpgrade(true);
         setError(data.error || "Agent search failed.");
         setRunning(false);
         return;
@@ -248,8 +252,16 @@ export function AgentSearchPanel({
       {/* Agent Execution Stage */}
       <div className="p-4 sm:p-6 space-y-6">
         {error && (
-          <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-600 dark:text-red-400">
-            {error}
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-600 dark:text-red-400">
+            <span>{error}</span>
+            {needsUpgrade && siteConfig.billing.enabled && (
+              <Link
+                href="/pricing"
+                className="inline-flex h-8 items-center rounded-lg bg-[var(--cta-bg)] px-3 text-xs font-semibold text-[var(--cta-text)] hover:bg-[var(--cta-hover)] whitespace-nowrap"
+              >
+                {isZh ? "升级 / 充值积分 →" : "Upgrade / Buy Credits →"}
+              </Link>
+            )}
           </div>
         )}
 

@@ -175,29 +175,33 @@ export function Navbar() {
                 {item.label}
               </Link>
             ))}
-            <div className="my-2 border-t border-[var(--border-hairline)]" />
-            {user ? (
-              <Link
-                href="/dashboard"
-                onClick={() => setMobileOpen(false)}
-                className="flex h-11 items-center justify-between rounded-lg bg-[var(--bg-subtle)] px-3 text-base font-medium text-[var(--text-primary)]"
-              >
-                <span>{dict.nav.dashboard}</span>
-                <span className="tabular-nums text-sm text-[var(--accent)]">
-                  {user.credits} {dict.studio.balanceLabel}
-                </span>
-              </Link>
-            ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileOpen(false);
-                  openAuthModal();
-                }}
-                className="flex h-11 w-full items-center justify-center rounded-lg bg-[var(--cta-bg)] px-4 text-base font-semibold text-[var(--cta-text)] hover:bg-[var(--cta-hover)]"
-              >
-                {dict.nav.startFree}
-              </button>
+            {siteConfig.auth.enabled && (
+              <>
+                <div className="my-2 border-t border-[var(--border-hairline)]" />
+                {user ? (
+                  <Link
+                    href="/dashboard"
+                    onClick={() => setMobileOpen(false)}
+                    className="flex h-11 items-center justify-between rounded-lg bg-[var(--bg-subtle)] px-3 text-base font-medium text-[var(--text-primary)]"
+                  >
+                    <span>{dict.nav.dashboard}</span>
+                    <span className="tabular-nums text-sm text-[var(--accent)]">
+                      {user.credits} {dict.studio.balanceLabel}
+                    </span>
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileOpen(false);
+                      openAuthModal();
+                    }}
+                    className="flex h-11 w-full items-center justify-center rounded-lg bg-[var(--cta-bg)] px-4 text-base font-semibold text-[var(--cta-text)] hover:bg-[var(--cta-hover)]"
+                  >
+                    {dict.nav.startFree}
+                  </button>
+                )}
+              </>
             )}
           </nav>
         </div>

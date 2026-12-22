@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Copy, CornerDownLeft, Download, Sparkles, Square } from "lucide-react";
+import Link from "next/link";
 import React, { useEffect, useRef, useState } from "react";
 import { MarkdownView } from "@/components/markdown-view";
 import { siteConfig } from "@/config/site";
@@ -34,6 +35,7 @@ export function LiveWorkbench({
   const [output, setOutput] = useState<string>("");
   const [streaming, setStreaming] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [needsUpgrade, setNeedsUpgrade] = useState(false);
   const [providerLabel, setProviderLabel] = useState<string>("demo");
   const [guestRemaining, setGuestRemaining] = useState<number>(
     siteConfig.quotas.guestDailyLimit
@@ -101,6 +103,7 @@ export function LiveWorkbench({
     abortRef.current = controller;
     setStreaming(true);
     setError(null);
+    setNeedsUpgrade(false);
     setOutput("");
 
     try {
@@ -126,6 +129,9 @@ export function LiveWorkbench({
 
       if (!response.ok) {
         const data = await response.json().catch(() => ({}));
+        if (response.status === 402) {
+          setNeedsUpgrade(true);
+        }
         setError(data.error || "Generation failed.");
         setStreaming(false);
         return;
@@ -333,14 +339,23 @@ export function LiveWorkbench({
             {error ? (
               <div className="space-y-3">
                 <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
-                {!user && (
-                  <button
-                    type="button"
-                    onClick={() => openAuthModal()}
+                {needsUpgrade && siteConfig.billing.enabled ? (
+                  <Link
+                    href="/pricing"
                     className="inline-flex h-9 items-center rounded-lg bg-[var(--cta-bg)] px-3.5 text-sm font-semibold text-[var(--cta-text)] hover:bg-[var(--cta-hover)]"
                   >
-                    {dict.hero.signInToContinue}
-                  </button>
+                    {locale === "zh" ? "升级 Pro 或充值积分 →" : "Upgrade or Buy Credits →"}
+                  </Link>
+                ) : (
+                  !user && (
+                    <button
+                      type="button"
+                      onClick={() => openAuthModal()}
+                      className="inline-flex h-9 items-center rounded-lg bg-[var(--cta-bg)] px-3.5 text-sm font-semibold text-[var(--cta-text)] hover:bg-[var(--cta-hover)]"
+                    >
+                      {dict.hero.signInToContinue}
+                    </button>
+                  )
                 )}
               </div>
             ) : output ? (

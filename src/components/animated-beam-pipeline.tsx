@@ -11,6 +11,7 @@ import {
   Terminal,
 } from "lucide-react";
 import React, { useState } from "react";
+import { siteConfig } from "@/config/site";
 import { useI18n } from "@/lib/i18n/provider";
 import { cn } from "@/lib/utils";
 
@@ -44,7 +45,7 @@ export function AnimatedBeamPipeline() {
         : "OAuth, Magic Link, and Password auth; invalid or prompt-injection payloads are rejected with 0 credit loss.",
     },
     core: {
-      title: isZh ? "AetherKit 编排中枢" : "AetherKit Orchestration Core",
+      title: isZh ? `${siteConfig.brand.name} 编排中枢` : `${siteConfig.brand.name} Orchestration Core`,
       metric: "Atomic RPC",
       desc: isZh
         ? "统一调度模型路由、原子扣费与异常自动退费，把复杂 SaaS 商业闭环封装成清晰接口。"
@@ -188,7 +189,7 @@ export function AnimatedBeamPipeline() {
                 <Layers className="h-6 w-6" />
               </div>
               <p className="mt-3 text-base font-bold text-[var(--text-primary)]">
-                AetherKit Core
+                {siteConfig.brand.name} Core
               </p>
               <p className="mt-1 font-mono text-xs text-[var(--text-secondary)]">
                 Quota · Stream · Refund
