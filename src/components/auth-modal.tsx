@@ -157,7 +157,7 @@ export default function AuthModal() {
                 signInDemo();
                 setOpen(false);
               }}
-              className="flex h-11 w-full items-center justify-center rounded-xl bg-[var(--accent)] px-4 text-sm font-semibold text-white hover:bg-[var(--accent-hover)] transition-colors duration-150"
+              className="flex h-11 w-full items-center justify-center rounded-xl bg-[var(--cta-bg)] px-4 text-sm font-semibold text-[var(--cta-text)] hover:bg-[var(--cta-hover)] transition-colors duration-150"
             >
               {dict.auth.demoSignIn}
             </button>

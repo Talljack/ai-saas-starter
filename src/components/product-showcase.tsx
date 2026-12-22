@@ -67,7 +67,7 @@ export function ProductShowcase() {
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium whitespace-nowrap shrink-0 transition-colors duration-150",
                   active
-                    ? "bg-[var(--accent)] text-white"
+                    ? "bg-[var(--cta-bg)] text-[var(--cta-text)]"
                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 )}
               >
@@ -80,7 +80,7 @@ export function ProductShowcase() {
       </div>
 
       {/* Browser-Framed Interactive Stage */}
-      <div className="mt-8 overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] shadow-2xl shadow-blue-950/20">
+      <div className="mt-8 overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] shadow-2xl">
         {/* Browser Chrome */}
         <div className="flex items-center justify-between border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-4 py-3">
           <div className="flex items-center gap-2">
@@ -126,7 +126,7 @@ export function ProductShowcase() {
                   <p className="mt-2 text-2xl font-extrabold tabular-nums text-[var(--text-primary)]">
                     342
                   </p>
-                  <p className="mt-1 text-xs text-cyan-600 dark:text-cyan-400">
+                  <p className="mt-1 text-xs text-[var(--text-secondary)]">
                     SHA-256 Verified
                   </p>
                 </div>
@@ -165,7 +165,7 @@ export function ProductShowcase() {
                       {isZh ? "自动聚合 orders + credit_ledger" : "Aggregated from orders + credit_ledger"}
                     </p>
                   </div>
-                  <Activity className="h-4 w-4 text-cyan-500" />
+                  <Activity className="h-4 w-4 text-[var(--text-secondary)]" />
                 </div>
 
                 <div className="mt-6 flex h-44 items-end gap-2 sm:gap-3">
@@ -173,7 +173,12 @@ export function ProductShowcase() {
                     <div key={idx} className="group flex h-full flex-1 flex-col items-center justify-end gap-1.5">
                       <div
                         style={{ height: `${Math.round((val / 135) * 140)}px` }}
-                        className="w-full rounded-t-md bg-gradient-to-t from-blue-600/85 via-cyan-500/85 to-indigo-400/95 transition-opacity duration-150 group-hover:opacity-100 opacity-85"
+                        className={cn(
+                          "w-full rounded-t-sm transition-opacity duration-150 group-hover:opacity-100",
+                          idx === REVENUE_BARS.length - 1
+                            ? "bg-emerald-500 opacity-95"
+                            : "bg-[var(--text-primary)]/25 dark:bg-white/25 group-hover:bg-[var(--text-primary)]/60"
+                        )}
                       />
                       <span className="font-mono text-[10px] text-[var(--text-secondary)]">
                         W{idx + 1}

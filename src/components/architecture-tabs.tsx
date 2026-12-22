@@ -98,7 +98,7 @@ export function ArchitectureTabs() {
                 className={cn(
                   "rounded-lg px-4 py-2 text-sm font-medium whitespace-nowrap shrink-0 transition-[background-color,color] duration-150",
                   selected
-                    ? "bg-[var(--accent)] text-white"
+                    ? "bg-[var(--cta-bg)] text-[var(--cta-text)]"
                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 )}
               >

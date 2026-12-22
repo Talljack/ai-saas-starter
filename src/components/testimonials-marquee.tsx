@@ -103,7 +103,7 @@ function Card({ item, isZh }: { item: Testimonial; isZh: boolean }) {
     <div className="w-[330px] sm:w-[370px] shrink-0 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-cyan-500 text-xs font-bold text-white">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-subtle)] text-xs font-bold text-[var(--text-primary)]">
             {item.initials}
           </div>
           <div className="min-w-0">
@@ -115,7 +115,7 @@ function Card({ item, isZh }: { item: Testimonial; isZh: boolean }) {
             </p>
           </div>
         </div>
-        <span className="font-mono text-xs font-semibold text-cyan-600 dark:text-cyan-400 whitespace-nowrap shrink-0">
+        <span className="font-mono text-xs font-semibold text-[var(--text-secondary)] whitespace-nowrap shrink-0">
           {item.metric}
         </span>
       </div>

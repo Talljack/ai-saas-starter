@@ -94,17 +94,17 @@ export function AnimatedBeamPipeline() {
         className={cn(
           "group flex w-full items-center gap-3 rounded-xl border px-3.5 py-3 text-left transition-[border-color,background-color,transform] duration-150",
           isSelected
-            ? "border-[var(--accent)] bg-[var(--accent-soft)] shadow-md shadow-blue-500/10"
+            ? "border-[var(--border-strong)] bg-[var(--bg-subtle)]"
             : "border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)]"
         )}
       >
         <span
           className={cn(
-            "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/10",
+            "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-primary)]",
             accentClass
           )}
         >
-          <Icon className="h-4 w-4 text-white" />
+          <Icon className="h-4 w-4" />
         </span>
         <span className="text-sm font-semibold text-[var(--text-primary)] truncate">
           {label}
@@ -136,19 +136,19 @@ export function AnimatedBeamPipeline() {
               id="studio"
               icon={Globe}
               label={isZh ? "Web AI 工作台" : "Web AI Studio"}
-              accentClass="bg-blue-600"
+              accentClass=""
             />
             <NodeButton
               id="api"
               icon={Terminal}
               label={isZh ? "REST API (/api/v1)" : "REST API (/api/v1)"}
-              accentClass="bg-cyan-600"
+              accentClass=""
             />
             <NodeButton
               id="auth"
               icon={KeyRound}
               label={isZh ? "OAuth & 风控网关" : "Auth & Guardrails"}
-              accentClass="bg-indigo-600"
+              accentClass=""
             />
           </div>
 
@@ -157,18 +157,18 @@ export function AnimatedBeamPipeline() {
             <svg viewBox="0 0 80 220" className="h-52 w-full overflow-visible">
               <defs>
                 <linearGradient id="beamL" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.1" />
-                  <stop offset="50%" stopColor="#22d3ee" stopOpacity="1" />
-                  <stop offset="100%" stopColor="#6366f1" stopOpacity="0.2" />
+                  <stop offset="0%" stopColor="currentColor" stopOpacity="0.05" />
+                  <stop offset="50%" stopColor="currentColor" stopOpacity="0.9" />
+                  <stop offset="100%" stopColor="currentColor" stopOpacity="0.1" />
                 </linearGradient>
               </defs>
-              <path d="M0 32 C 40 32, 40 110, 80 110" fill="none" stroke="var(--border-hairline)" strokeWidth="2" />
-              <path d="M0 110 L 80 110" fill="none" stroke="var(--border-hairline)" strokeWidth="2" />
-              <path d="M0 188 C 40 188, 40 110, 80 110" fill="none" stroke="var(--border-hairline)" strokeWidth="2" />
+              <path d="M0 32 C 40 32, 40 110, 80 110" fill="none" stroke="var(--border-hairline)" strokeWidth="1.5" />
+              <path d="M0 110 L 80 110" fill="none" stroke="var(--border-hairline)" strokeWidth="1.5" />
+              <path d="M0 188 C 40 188, 40 110, 80 110" fill="none" stroke="var(--border-hairline)" strokeWidth="1.5" />
 
-              <path d="M0 32 C 40 32, 40 110, 80 110" fill="none" stroke="url(#beamL)" strokeWidth="2.5" strokeLinecap="round" className="svg-beam-path" />
-              <path d="M0 110 L 80 110" fill="none" stroke="url(#beamL)" strokeWidth="2.5" strokeLinecap="round" className="svg-beam-path-delayed" />
-              <path d="M0 188 C 40 188, 40 110, 80 110" fill="none" stroke="url(#beamL)" strokeWidth="2.5" strokeLinecap="round" className="svg-beam-path" />
+              <path d="M0 32 C 40 32, 40 110, 80 110" fill="none" stroke="url(#beamL)" strokeWidth="2" strokeLinecap="round" className="svg-beam-path text-[var(--text-primary)]" />
+              <path d="M0 110 L 80 110" fill="none" stroke="url(#beamL)" strokeWidth="2" strokeLinecap="round" className="svg-beam-path-delayed text-[var(--text-primary)]" />
+              <path d="M0 188 C 40 188, 40 110, 80 110" fill="none" stroke="url(#beamL)" strokeWidth="2" strokeLinecap="round" className="svg-beam-path text-[var(--text-primary)]" />
             </svg>
           </div>
 
@@ -180,17 +180,17 @@ export function AnimatedBeamPipeline() {
               className={cn(
                 "w-full rounded-2xl border p-5 text-center transition-[border-color,transform] duration-200",
                 selected === "core"
-                  ? "border-[var(--accent)] bg-gradient-to-b from-blue-600/20 to-cyan-500/10 shadow-xl shadow-blue-500/20"
-                  : "border-[var(--border-strong)] bg-[var(--bg-canvas)] hover:border-[var(--accent)]"
+                  ? "border-[var(--border-strong)] bg-[var(--bg-subtle)] shadow-xl"
+                  : "border-[var(--border-hairline)] bg-[var(--bg-canvas)] hover:border-[var(--border-strong)]"
               )}
             >
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-cyan-400 text-white shadow-lg shadow-blue-500/30">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--cta-bg)] text-[var(--cta-text)]">
                 <Layers className="h-6 w-6" />
               </div>
               <p className="mt-3 text-base font-bold text-[var(--text-primary)]">
                 AetherKit Core
               </p>
-              <p className="mt-1 font-mono text-xs text-cyan-600 dark:text-cyan-400">
+              <p className="mt-1 font-mono text-xs text-[var(--text-secondary)]">
                 Quota · Stream · Refund
               </p>
             </button>
@@ -201,18 +201,18 @@ export function AnimatedBeamPipeline() {
             <svg viewBox="0 0 80 220" className="h-52 w-full overflow-visible">
               <defs>
                 <linearGradient id="beamR" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.2" />
-                  <stop offset="50%" stopColor="#3b82f6" stopOpacity="1" />
-                  <stop offset="100%" stopColor="#10b981" stopOpacity="0.8" />
+                  <stop offset="0%" stopColor="currentColor" stopOpacity="0.1" />
+                  <stop offset="50%" stopColor="currentColor" stopOpacity="0.9" />
+                  <stop offset="100%" stopColor="currentColor" stopOpacity="0.1" />
                 </linearGradient>
               </defs>
-              <path d="M0 110 C 40 110, 40 32, 80 32" fill="none" stroke="var(--border-hairline)" strokeWidth="2" />
-              <path d="M0 110 L 80 110" fill="none" stroke="var(--border-hairline)" strokeWidth="2" />
-              <path d="M0 110 C 40 110, 40 188, 80 188" fill="none" stroke="var(--border-hairline)" strokeWidth="2" />
+              <path d="M0 110 C 40 110, 40 32, 80 32" fill="none" stroke="var(--border-hairline)" strokeWidth="1.5" />
+              <path d="M0 110 L 80 110" fill="none" stroke="var(--border-hairline)" strokeWidth="1.5" />
+              <path d="M0 110 C 40 110, 40 188, 80 188" fill="none" stroke="var(--border-hairline)" strokeWidth="1.5" />
 
-              <path d="M0 110 C 40 110, 40 32, 80 32" fill="none" stroke="url(#beamR)" strokeWidth="2.5" strokeLinecap="round" className="svg-beam-path-delayed" />
-              <path d="M0 110 L 80 110" fill="none" stroke="url(#beamR)" strokeWidth="2.5" strokeLinecap="round" className="svg-beam-path" />
-              <path d="M0 110 C 40 110, 40 188, 80 188" fill="none" stroke="url(#beamR)" strokeWidth="2.5" strokeLinecap="round" className="svg-beam-path-delayed" />
+              <path d="M0 110 C 40 110, 40 32, 80 32" fill="none" stroke="url(#beamR)" strokeWidth="2" strokeLinecap="round" className="svg-beam-path-delayed text-[var(--text-primary)]" />
+              <path d="M0 110 L 80 110" fill="none" stroke="url(#beamR)" strokeWidth="2" strokeLinecap="round" className="svg-beam-path text-[var(--text-primary)]" />
+              <path d="M0 110 C 40 110, 40 188, 80 188" fill="none" stroke="url(#beamR)" strokeWidth="2" strokeLinecap="round" className="svg-beam-path-delayed text-[var(--text-primary)]" />
             </svg>
           </div>
 
@@ -222,19 +222,19 @@ export function AnimatedBeamPipeline() {
               id="llm"
               icon={Cpu}
               label="OpenAI · Claude · Gemini"
-              accentClass="bg-violet-600"
+              accentClass=""
             />
             <NodeButton
               id="supabase"
               icon={Database}
               label="Supabase DB · Storage"
-              accentClass="bg-emerald-600"
+              accentClass=""
             />
             <NodeButton
               id="stripe"
               icon={CreditCard}
               label={isZh ? "Stripe 支付闭环" : "Stripe Billing Loop"}
-              accentClass="bg-amber-600"
+              accentClass=""
             />
           </div>
         </div>
@@ -252,7 +252,7 @@ export function AnimatedBeamPipeline() {
               {activeInfo.desc}
             </p>
           </div>
-          <span className="font-mono text-xs font-semibold text-cyan-600 dark:text-cyan-400 whitespace-nowrap shrink-0">
+          <span className="font-mono text-xs font-semibold text-[var(--text-primary)] whitespace-nowrap shrink-0">
             {activeInfo.metric}
           </span>
         </div>

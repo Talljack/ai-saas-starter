@@ -61,7 +61,7 @@ export function Navbar() {
           >
             <span
               aria-hidden="true"
-              className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--accent)] text-white text-sm font-bold"
+              className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--cta-bg)] text-[var(--cta-text)] text-sm font-bold"
             >
               {siteConfig.brand.name.slice(0, 1)}
             </span>
@@ -140,7 +140,7 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => openAuthModal()}
-              className="hidden md:inline-flex h-9 items-center justify-center rounded-lg bg-[var(--accent)] px-4 text-sm font-semibold text-white hover:bg-[var(--accent-hover)] whitespace-nowrap shrink-0 transition-colors duration-150"
+              className="hidden md:inline-flex h-9 items-center justify-center rounded-lg bg-[var(--cta-bg)] px-4 text-sm font-semibold text-[var(--cta-text)] hover:bg-[var(--cta-hover)] whitespace-nowrap shrink-0 transition-colors duration-150"
             >
               {dict.nav.startFree}
             </button>
@@ -190,7 +190,7 @@ export function Navbar() {
                   setMobileOpen(false);
                   openAuthModal();
                 }}
-                className="flex h-11 w-full items-center justify-center rounded-lg bg-[var(--accent)] px-4 text-base font-semibold text-white hover:bg-[var(--accent-hover)]"
+                className="flex h-11 w-full items-center justify-center rounded-lg bg-[var(--cta-bg)] px-4 text-base font-semibold text-[var(--cta-text)] hover:bg-[var(--cta-hover)]"
               >
                 {dict.nav.startFree}
               </button>

@@ -81,7 +81,7 @@ export function PricingSection() {
             className={cn(
               "rounded-lg px-3.5 py-2 text-sm font-medium whitespace-nowrap shrink-0 transition-colors duration-150",
               interval === "monthly"
-                ? "bg-[var(--accent)] text-white"
+                ? "bg-[var(--cta-bg)] text-[var(--cta-text)]"
                 : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             )}
           >
@@ -95,7 +95,7 @@ export function PricingSection() {
             className={cn(
               "rounded-lg px-3.5 py-2 text-sm font-medium whitespace-nowrap shrink-0 transition-colors duration-150",
               interval === "yearly"
-                ? "bg-[var(--accent)] text-white"
+                ? "bg-[var(--cta-bg)] text-[var(--cta-text)]"
                 : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             )}
           >
@@ -150,7 +150,7 @@ export function PricingSection() {
         </div>
 
         {/* Pro Tier (Elevated Recommended with Rotating Border Beam) */}
-        <div className="border-beam-wrap shadow-xl shadow-blue-600/15">
+        <div className="border-beam-wrap shadow-2xl">
           <div className="flex h-full flex-col justify-between rounded-[0.95rem] bg-[var(--bg-surface)] p-7">
             <div className="space-y-5">
               <div className="space-y-1.5">
@@ -186,7 +186,7 @@ export function PricingSection() {
               type="button"
               disabled={loadingSku !== null}
               onClick={() => handleCheckout(proSku.id)}
-              className="mt-8 h-11 w-full rounded-xl bg-[var(--accent)] text-sm font-semibold text-white hover:bg-[var(--accent-hover)] disabled:opacity-50 transition-colors duration-150"
+              className="mt-8 h-11 w-full rounded-xl bg-[var(--cta-bg)] text-sm font-semibold text-[var(--cta-text)] hover:bg-[var(--cta-hover)] disabled:opacity-50 transition-colors duration-150"
             >
               {loadingSku === proSku.id ? "..." : dict.pricing.plans.pro.cta}
             </button>

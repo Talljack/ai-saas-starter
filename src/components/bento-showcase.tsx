@@ -106,7 +106,7 @@ export function BentoShowcase() {
                       className={cn(
                         "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors duration-150",
                         active
-                          ? "bg-[var(--accent)] text-white"
+                          ? "bg-[var(--cta-bg)] text-[var(--cta-text)]"
                           : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                       )}
                     >
@@ -155,7 +155,7 @@ export function BentoShowcase() {
               <span>ai_sql_architect</span>
               <span className="tabular-nums">-2 · bal 48</span>
             </div>
-            <div className="flex items-center justify-between text-cyan-600 dark:text-cyan-400">
+            <div className="flex items-center justify-between text-[var(--text-primary)]">
               <span>purchase_yearly</span>
               <span className="tabular-nums font-semibold">+15,000 · bal 15,048</span>
             </div>

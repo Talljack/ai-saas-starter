@@ -68,7 +68,7 @@ export default function LoginPage() {
                 signInDemo();
                 router.push("/app");
               }}
-              className="flex h-11 w-full items-center justify-center rounded-xl bg-[var(--accent)] px-4 text-sm font-semibold text-white hover:bg-[var(--accent-hover)]"
+              className="flex h-11 w-full items-center justify-center rounded-xl bg-[var(--cta-bg)] px-4 text-sm font-semibold text-[var(--cta-text)] hover:bg-[var(--cta-hover)]"
             >
               {dict.auth.demoSignIn}
             </button>

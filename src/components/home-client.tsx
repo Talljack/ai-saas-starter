@@ -35,15 +35,15 @@ export function HomeClient() {
     <div>
       {/* Atmospheric 3D Prism Hero + Architectural Grid + Rotating Border-Beam Workbench */}
       <section className="relative overflow-hidden pt-12 pb-16 sm:pt-20 sm:pb-24">
-        {/* Bespoke 3D Glass Prism Artwork (subtle radial mask for effortless legibility) */}
+        {/* Bespoke Monochrome Obsidian-Chrome 3D Sculpture */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[560px] overflow-hidden opacity-25 dark:opacity-55"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[560px] overflow-hidden opacity-15 dark:opacity-50"
           style={{
             maskImage:
-              "radial-gradient(ellipse 75% 70% at 50% 28%, #000 18%, transparent 80%)",
+              "radial-gradient(ellipse 72% 68% at 50% 24%, #000 18%, transparent 78%)",
             WebkitMaskImage:
-              "radial-gradient(ellipse 75% 70% at 50% 28%, #000 18%, transparent 80%)",
+              "radial-gradient(ellipse 72% 68% at 50% 24%, #000 18%, transparent 78%)",
           }}
         >
           <img
@@ -59,11 +59,7 @@ export function HomeClient() {
         />
         <div
           aria-hidden="true"
-          className="aurora-orb-primary pointer-events-none absolute -top-28 left-1/2 h-[420px] w-[760px] -translate-x-1/2 rounded-full"
-        />
-        <div
-          aria-hidden="true"
-          className="aurora-orb-secondary pointer-events-none absolute top-40 right-1/4 h-[320px] w-[520px] rounded-full"
+          className="chrome-spotlight pointer-events-none absolute inset-x-0 top-0 h-[520px]"
         />
 
         <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
@@ -90,7 +86,7 @@ export function HomeClient() {
             <div className="mt-8 flex justify-center">
               <Link
                 href="/app"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-6 text-base font-semibold text-white shadow-lg shadow-blue-600/30 hover:bg-[var(--accent-hover)] transition-colors duration-150"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[var(--cta-bg)] px-6 text-base font-semibold text-[var(--cta-text)] hover:bg-[var(--cta-hover)] transition-colors duration-150"
               >
                 <span>{dict.hero.primaryCta}</span>
                 <ArrowRight className="h-4 w-4" />

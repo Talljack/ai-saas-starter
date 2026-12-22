@@ -219,7 +219,7 @@ export default function DashboardPage() {
             <button
               type="button"
               onClick={() => openAuthModal()}
-              className="inline-flex h-10 items-center rounded-xl bg-[var(--accent)] px-4 text-sm font-semibold text-white hover:bg-[var(--accent-hover)] whitespace-nowrap shrink-0"
+              className="inline-flex h-10 items-center rounded-xl bg-[var(--cta-bg)] px-4 text-sm font-semibold text-[var(--cta-text)] hover:bg-[var(--cta-hover)] whitespace-nowrap shrink-0"
             >
               {dict.nav.signIn}
             </button>
@@ -273,7 +273,7 @@ export default function DashboardPage() {
           type="button"
           disabled={busy}
           onClick={handleOpenPortal}
-          className="inline-flex h-10 items-center gap-2 rounded-xl bg-[var(--accent)] px-4 text-sm font-semibold text-white hover:bg-[var(--accent-hover)] disabled:opacity-50 whitespace-nowrap shrink-0 transition-colors duration-150"
+          className="inline-flex h-10 items-center gap-2 rounded-xl bg-[var(--cta-bg)] px-4 text-sm font-semibold text-[var(--cta-text)] hover:bg-[var(--cta-hover)] disabled:opacity-50 whitespace-nowrap shrink-0 transition-colors duration-150"
         >
           <ExternalLink className="h-4 w-4" />
           <span>{dict.dashboard.manageBilling}</span>
@@ -326,7 +326,7 @@ export default function DashboardPage() {
             />
             <button
               type="submit"
-              className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[var(--accent)] px-3.5 text-sm font-semibold text-white hover:bg-[var(--accent-hover)] whitespace-nowrap shrink-0"
+              className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[var(--cta-bg)] px-3.5 text-sm font-semibold text-[var(--cta-text)] hover:bg-[var(--cta-hover)] whitespace-nowrap shrink-0"
             >
               <Plus className="h-4 w-4" />
               <span>{isZh ? "生成" : "Create"}</span>

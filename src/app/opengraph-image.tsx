@@ -16,8 +16,8 @@ export default function OpenGraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          backgroundColor: "#090b10",
-          color: "#f8fafc",
+          backgroundColor: "#000000",
+          color: "#fafafa",
           padding: "72px",
           fontFamily: "sans-serif",
         }}
@@ -28,13 +28,13 @@ export default function OpenGraphImage() {
               width: "52px",
               height: "52px",
               borderRadius: "14px",
-              backgroundColor: "#2563eb",
+              backgroundColor: "#fafafa",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               fontSize: "28px",
               fontWeight: 800,
-              color: "#ffffff",
+              color: "#09090b",
             }}
           >
             {siteConfig.brand.name.slice(0, 1)}
@@ -60,7 +60,7 @@ export default function OpenGraphImage() {
           </div>
         </div>
 
-        <div style={{ fontSize: "22px", color: "#60a5fa" }}>
+        <div style={{ fontSize: "22px", color: "#a1a1aa" }}>
           {siteConfig.brand.domain}
         </div>
       </div>

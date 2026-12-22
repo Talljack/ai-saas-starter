@@ -20,7 +20,7 @@ export function Footer() {
             >
               <span
                 aria-hidden="true"
-                className="flex h-6 w-6 items-center justify-center rounded-md bg-[var(--accent)] text-white text-xs font-bold"
+                className="flex h-6 w-6 items-center justify-center rounded-md bg-[var(--cta-bg)] text-[var(--cta-text)] text-xs font-bold"
               >
                 {siteConfig.brand.name.slice(0, 1)}
               </span>

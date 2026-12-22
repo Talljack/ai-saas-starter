@@ -71,7 +71,7 @@ export function NewsletterSection() {
             <button
               type="submit"
               disabled={status === "loading"}
-              className="h-11 rounded-xl bg-[var(--accent)] px-5 text-sm font-semibold text-white hover:bg-[var(--accent-hover)] disabled:opacity-50 whitespace-nowrap shrink-0 transition-colors duration-150"
+              className="h-11 rounded-xl bg-[var(--cta-bg)] px-5 text-sm font-semibold text-[var(--cta-text)] hover:bg-[var(--cta-hover)] disabled:opacity-50 whitespace-nowrap shrink-0 transition-colors duration-150"
             >
               {status === "loading" ? dict.newsletter.subscribing : dict.newsletter.cta}
             </button>
