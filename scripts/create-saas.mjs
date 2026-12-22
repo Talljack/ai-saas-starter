@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * create-ai-saas CLI — Scaffold a new production-ready AI SaaS from this starter template.
+ * create-shipzero CLI — Scaffold a new production-ready AI SaaS from this starter template.
  *
  * Interactive usage:
  *   pnpm scaffold
- *   pnpm dlx create-ai-saas my-saas
+ *   pnpm dlx create-shipzero my-saas
  *
  * Non-interactive (AI / CI friendly):
  *   pnpm scaffold -- ../pulse-ai --name "PulseAI" --domain https://pulseai.dev \
@@ -96,11 +96,11 @@ function toBrandName(slug) {
 
 function printHelp() {
   console.log(`
-create-ai-saas — Scaffold a new production-grade AI SaaS project (pnpm-only)
+create-shipzero — Scaffold a new production-grade AI SaaS project (pnpm-only)
 
 Usage:
   pnpm scaffold -- <target-dir> [options]
-  pnpm dlx create-ai-saas <target-dir> [options]
+  pnpm dlx create-shipzero <target-dir> [options]
 
 Options:
   --name <BrandName>         Product brand name (e.g. PulseAI)
@@ -260,8 +260,8 @@ async function main() {
     }
 
     // 3. Patch bilingual dictionaries & .env.example -> .env.local
-    replaceInFile(targetDir, "src/lib/i18n/en.ts", (c) => c.replace(/AetherKit/g, name));
-    replaceInFile(targetDir, "src/lib/i18n/zh.ts", (c) => c.replace(/AetherKit/g, name));
+    replaceInFile(targetDir, "src/lib/i18n/en.ts", (c) => c.replace(/ShipZero/g, name));
+    replaceInFile(targetDir, "src/lib/i18n/zh.ts", (c) => c.replace(/ShipZero/g, name));
     replaceInFile(targetDir, ".env.example", (c) =>
       c.replace(/RESEND_FROM_EMAIL=.*/, `RESEND_FROM_EMAIL=${email}`),
     );
@@ -282,7 +282,7 @@ async function main() {
       try {
         execSync("git init -b main", { cwd: targetDir, stdio: "ignore" });
         execSync("git add -A", { cwd: targetDir, stdio: "ignore" });
-        execSync('git commit --no-verify -m "chore: initial scaffold from ai-saas-starter"', {
+        execSync('git commit --no-verify -m "chore: initial scaffold from shipzero"', {
           cwd: targetDir,
           stdio: "ignore",
         });

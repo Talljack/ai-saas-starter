@@ -1,12 +1,12 @@
 <div align="center">
 
-# ai-saas-starter
+# ShipZero
 
 **Ship a paid AI SaaS in days instead of weeks — Next.js 16, AI SDK 7, Supabase RLS, Stripe + Creem, and AI-native agent skills in one config-driven repo.**
 
 **English** | [简体中文](./README_zh.md)
 
-[![CI](https://github.com/Talljack/ai-saas-starter/actions/workflows/ci.yml/badge.svg)](https://github.com/Talljack/ai-saas-starter/actions/workflows/ci.yml)
+[![CI](https://github.com/Talljack/shipzero/actions/workflows/ci.yml/badge.svg)](https://github.com/Talljack/shipzero/actions/workflows/ci.yml)
 [![Next.js 16.5](https://img.shields.io/badge/Next.js-16.5-000000?style=flat&logo=next.js)](https://nextjs.org)
 [![AI SDK 7](https://img.shields.io/badge/Vercel_AI_SDK-7.1-111111?style=flat)](https://sdk.vercel.ai)
 [![pnpm](https://img.shields.io/badge/pnpm-9+-f69220?style=flat&logo=pnpm&logoColor=white)](https://pnpm.io)
@@ -17,7 +17,7 @@
 </div>
 
 <p align="center">
-  <img src="./public/images/hero-prism.jpg" alt="ai-saas-starter monochrome obsidian visual" width="100%" />
+  <img src="./public/images/hero-prism.jpg" alt="shipzero monochrome obsidian visual" width="100%" />
 </p>
 
 > [!TIP]
@@ -51,11 +51,11 @@ flowchart LR
 
 Requires **Node.js `>= 22`** and **`pnpm >= 9`** (`preinstall` blocks `npm` and `yarn`).
 
-### Option A — Scaffold a New Project via CLI (`create-ai-saas`)
+### Option A — Scaffold a New Project via CLI (`create-shipzero`)
 
 ```bash
-git clone https://github.com/Talljack/ai-saas-starter.git
-cd ai-saas-starter
+git clone https://github.com/Talljack/shipzero.git
+cd shipzero
 pnpm install
 
 # Interactive wizard
@@ -84,7 +84,7 @@ pnpm test:smoke     # Live HTTP route & API contract smoke test (while dev serve
 ## Project Structure
 
 ```text
-ai-saas-starter/
+shipzero/
 ├── .agents/skills/          # 4 project-local AI skills (UI, architecture, impl, clone-and-launch)
 ├── .github/workflows/       # 4-job GitHub Actions CI + Dependabot + PR template
 ├── content/blog/            # File-based SSG Markdown blog posts

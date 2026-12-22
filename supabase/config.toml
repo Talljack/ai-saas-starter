@@ -1,4 +1,4 @@
-project_id = "ai-saas-starter"
+project_id = "shipzero"
 
 [api]
 enabled = true

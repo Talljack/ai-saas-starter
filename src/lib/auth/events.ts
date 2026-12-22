@@ -1,5 +1,5 @@
-export const OPEN_AUTH_EVENT = "aetherkit:open-auth";
-export const OPEN_COMMAND_EVENT = "aetherkit:open-command";
+export const OPEN_AUTH_EVENT = "shipzero:open-auth";
+export const OPEN_COMMAND_EVENT = "shipzero:open-command";
 
 export interface OpenAuthDetail {
   notice?: string;

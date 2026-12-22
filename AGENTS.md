@@ -26,7 +26,7 @@ When working in this repository, read the relevant skill under `.agents/skills/`
 | `pnpm env:check`                         | Print LIVE vs DEMO readiness for all integrations (zero secret leakage)             |
 | `pnpm build`                             | Run Next.js 16 production build                                                     |
 | `pnpm verify`                            | Run all **5 production gates** (security audit + strict Biome + TS + tests + build) |
-| `pnpm scaffold`                          | Scaffold a brand-new AI SaaS into a new folder (`create-ai-saas` CLI)               |
+| `pnpm scaffold`                          | Scaffold a brand-new AI SaaS into a new folder (`create-shipzero` CLI)              |
 | `pnpm bootstrap`                         | In-place project rebranding & config bootstrap                                      |
 | `pnpm stripe:portal`                     | Create/configure Stripe Billing Portal                                              |
 | `pnpm db:start` / `db:reset` / `db:push` | Local & remote Supabase Postgres migrations                                         |

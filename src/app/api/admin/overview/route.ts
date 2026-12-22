@@ -18,7 +18,7 @@ async function assertAdminAccess(): Promise<{
   email?: string;
 }> {
   if (!isSupabaseConfigured()) {
-    return { ok: true, demoMode: true, email: "founder@aetherkit.dev" };
+    return { ok: true, demoMode: true, email: "founder@shipzero.dev" };
   }
 
   const user = await getAuthenticatedUser();
@@ -66,7 +66,7 @@ export async function GET() {
       recentUsers: [
         {
           id: "demo-user",
-          email: "founder@aetherkit.dev",
+          email: "founder@shipzero.dev",
           plan: "pro",
           creditBalance: 50,
           createdAt: new Date().toISOString(),
@@ -75,7 +75,7 @@ export async function GET() {
       subscriptions: [
         {
           id: "demo-user",
-          email: "founder@aetherkit.dev",
+          email: "founder@shipzero.dev",
           plan: "pro",
           status: "active",
           stripeSubscriptionId: "sub_demo_yearly",
@@ -94,7 +94,7 @@ export async function GET() {
       newsletterSubscribers: [
         {
           id: "nl-demo-01",
-          email: "founder@aetherkit.dev",
+          email: "founder@shipzero.dev",
           locale: "zh",
           source: "homepage",
           createdAt: new Date().toISOString(),

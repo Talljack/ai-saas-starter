@@ -1,6 +1,6 @@
 export const en = {
   meta: {
-    title: "AetherKit | Production AI SaaS Starter",
+    title: "ShipZero | Production AI SaaS Starter",
     description:
       "Ship a revenue-ready AI SaaS in days with streaming multi-provider AI, atomic credit ledger, Stripe billing loop, Supabase auth, and bilingual i18n.",
   },

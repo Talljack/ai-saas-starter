@@ -1,5 +1,5 @@
 -- ==============================================================================
--- AetherKit AI SaaS Starter — Complete Supabase Production Migration (Canonical)
+-- ShipZero AI SaaS Starter — Complete Supabase Production Migration (Canonical)
 -- Tables: profiles, orders, credit_ledger, ai_generations, api_keys,
 --         user_files, newsletter_subscribers + Storage bucket + RLS + RPCs
 -- ==============================================================================

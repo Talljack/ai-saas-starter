@@ -3,6 +3,6 @@
 
 insert into public.newsletter_subscribers (email, locale, source)
 values
-  ('founder@aetherkit.dev', 'en', 'seed'),
-  ('builder@aetherkit.dev', 'zh', 'seed')
+  ('founder@shipzero.dev', 'en', 'seed'),
+  ('builder@shipzero.dev', 'zh', 'seed')
 on conflict (email) do nothing;

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * One-command brand bootstrapper for ai-saas-starter.
+ * One-command brand bootstrapper for shipzero.
  * Usage:
  *   pnpm bootstrap -- --name AcmeAI --slug acme-ai --domain https://acmeai.dev --email support@acmeai.dev
  */
@@ -65,9 +65,9 @@ replaceInFile("package.json", (content) =>
   content.replace(/"name":\s*"[^"]+"/, `"name": "${slug}"`),
 );
 
-replaceInFile("src/lib/i18n/en.ts", (content) => content.replace(/AetherKit/g, name));
+replaceInFile("src/lib/i18n/en.ts", (content) => content.replace(/ShipZero/g, name));
 
-replaceInFile("src/lib/i18n/zh.ts", (content) => content.replace(/AetherKit/g, name));
+replaceInFile("src/lib/i18n/zh.ts", (content) => content.replace(/ShipZero/g, name));
 
 replaceInFile(".env.example", (content) =>
   content.replace(/RESEND_FROM_EMAIL=.*/, `RESEND_FROM_EMAIL=${cleanEmail}`),
