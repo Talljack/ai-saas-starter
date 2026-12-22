@@ -100,14 +100,16 @@ export default async function RootLayout({
           rel="stylesheet"
         />
         <script
+          suppressHydrationWarning
           dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
       <body className="min-h-dvh flex flex-col overflow-x-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+        <script
+          type="application/ld+json"
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
         <AppProviders initialLocale={initialLocale}>
           <Navbar />
           <main className="flex-1 min-w-0">{children}</main>
