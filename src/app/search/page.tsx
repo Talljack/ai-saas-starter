@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import React, { Suspense } from "react";
+import { Suspense } from "react";
 import { AgentSearchPanel } from "@/components/agent-search-panel";
 import { siteConfig } from "@/config/site";
 import { useI18n } from "@/lib/i18n/provider";

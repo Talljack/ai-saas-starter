@@ -1,16 +1,14 @@
 import { createBrowserClient } from "@supabase/ssr";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { isSupabaseConfigured } from "./config";
+import { getPublicSupabaseEnv } from "@/lib/env";
 
 let cachedClient: SupabaseClient | null = null;
 
 export function createBrowserSupabaseClient(): SupabaseClient | null {
-  if (!isSupabaseConfigured()) return null;
+  const env = getPublicSupabaseEnv();
+  if (!env) return null;
   if (!cachedClient) {
-    cachedClient = createBrowserClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    );
+    cachedClient = createBrowserClient(env.url, env.anonKey);
   }
   return cachedClient;
 }

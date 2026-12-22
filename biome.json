@@ -24,15 +24,26 @@
         "useKeyWithClickEvents": "off",
         "noLabelWithoutControl": "off"
       },
+      "complexity": {
+        "noImportantStyles": "off"
+      },
+      "performance": {
+        "noImgElement": "off"
+      },
       "security": {
         "noDangerouslySetInnerHtml": "off"
       },
       "suspicious": {
         "noArrayIndexKey": "off",
-        "noExplicitAny": "warn"
+        "noDocumentCookie": "off",
+        "noExplicitAny": "error"
       },
       "correctness": {
-        "useExhaustiveDependencies": "warn"
+        "noUnusedImports": "error",
+        "useExhaustiveDependencies": "off"
+      },
+      "style": {
+        "noNonNullAssertion": "error"
       }
     }
   },

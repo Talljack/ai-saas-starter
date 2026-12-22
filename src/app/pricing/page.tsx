@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import React from "react";
 import { FaqSection } from "@/components/faq-section";
 import { PricingSection } from "@/components/pricing-section";
 import { RoiCalculator } from "@/components/roi-calculator";

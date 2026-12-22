@@ -6,7 +6,7 @@ import { siteConfig } from "@/config/site";
 
 export type ThemeMode = "light" | "dark";
 
-const THEME_STORAGE_KEY = "aetherkit_theme";
+const THEME_STORAGE_KEY = `${siteConfig.brand.slug}_theme`;
 
 const DEFAULT_THEME_FALLBACK =
   siteConfig.theme.defaultMode === "system"

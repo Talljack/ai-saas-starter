@@ -91,11 +91,11 @@ function DashboardContent() {
           setSubStatus(data.subscription?.status ?? "inactive");
           setSubId(data.subscription?.stripeSubscriptionId ?? null);
         }
-        if (keysRes && keysRes.ok) {
+        if (keysRes?.ok) {
           const kdata = await keysRes.json();
           setApiKeys(kdata.keys ?? []);
         }
-        if (filesRes && filesRes.ok) {
+        if (filesRes?.ok) {
           const fdata = await filesRes.json();
           setFiles(fdata.files ?? []);
         }

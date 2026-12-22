@@ -22,7 +22,7 @@ async function assertAdminAccess(): Promise<{
   }
 
   const user = await getAuthenticatedUser();
-  if (!user || !user.email) {
+  if (!user?.email) {
     return { ok: false, demoMode: false };
   }
 

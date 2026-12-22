@@ -1,7 +1,5 @@
 "use client";
 
-import React from "react";
-
 const STACK_ITEMS = [
   "Next.js 15 App Router",
   "Supabase Auth & RLS",

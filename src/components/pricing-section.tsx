@@ -2,7 +2,7 @@
 
 import { Check, ShieldCheck } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
-import React, { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { type SkuId, siteConfig } from "@/config/site";
 import { openAuthModal } from "@/lib/auth/events";
 import { useAuth } from "@/lib/auth/provider";
@@ -10,7 +10,7 @@ import { useI18n } from "@/lib/i18n/provider";
 import { trackEvent } from "@/lib/monitoring/analytics";
 import { cn, formatUsd } from "@/lib/utils";
 
-const PENDING_SKU_KEY = "aetherkit_pending_checkout_sku";
+const PENDING_SKU_KEY = `${siteConfig.brand.slug}_pending_checkout_sku`;
 
 function PricingSectionInner({ showComparison = false }: { showComparison?: boolean }) {
   const router = useRouter();

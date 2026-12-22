@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import { siteConfig } from "@/config/site";
 
 export default function GlobalRouteError({

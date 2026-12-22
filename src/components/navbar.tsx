@@ -3,7 +3,7 @@
 import { Command, Globe, Menu, Moon, Sun, User, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { BrandMark } from "@/components/brand-mark";
 import { siteConfig } from "@/config/site";
 import { openAuthModal, openCommandPalette } from "@/lib/auth/events";

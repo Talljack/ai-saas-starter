@@ -5,7 +5,7 @@ import { zh } from "./zh";
 export type { Dictionary };
 export type Locale = "en" | "zh";
 
-export const LOCALE_COOKIE = "aetherkit_locale";
+export const LOCALE_COOKIE = `${siteConfig.brand.slug}_locale`;
 
 export const dictionaries: Record<Locale, Dictionary> = { en, zh };
 

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import React from "react";
 import { MarkdownView } from "@/components/markdown-view";
 import { siteConfig } from "@/config/site";
 import { getAllBlogPosts, getBlogPostBySlug } from "@/lib/blog/posts";

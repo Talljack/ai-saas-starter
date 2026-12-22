@@ -26,7 +26,7 @@ interface AuthContextValue {
   signOut: () => Promise<void>;
 }
 
-const DEMO_USER_STORAGE = "aetherkit_demo_session";
+const DEMO_USER_STORAGE = `${siteConfig.brand.slug}_demo_session`;
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
@@ -73,10 +73,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       };
     }
 
+    const client = supabase;
+
     async function loadUser() {
       const {
         data: { user: authUser },
-      } = await supabase!.auth.getUser();
+      } = await client.auth.getUser();
 
       if (!active) return;
 
@@ -86,7 +88,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
-      const { data: profile } = await supabase!
+      const { data: profile } = await client
         .from("profiles")
         .select("role, plan, credit_balance, full_name, avatar_url")
         .eq("id", authUser.id)

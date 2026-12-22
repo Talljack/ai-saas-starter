@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import React from "react";
 import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {

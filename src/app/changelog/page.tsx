@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import React from "react";
 import { siteConfig } from "@/config/site";
 import { useI18n } from "@/lib/i18n/provider";
 

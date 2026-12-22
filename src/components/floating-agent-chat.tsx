@@ -2,7 +2,7 @@
 
 import { ArrowUp, Globe, MessageSquare, RotateCcw, Sparkles, Square, X } from "lucide-react";
 import Link from "next/link";
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MarkdownView } from "@/components/markdown-view";
 import { siteConfig } from "@/config/site";
 import { openAuthModal } from "@/lib/auth/events";

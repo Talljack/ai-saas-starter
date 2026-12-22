@@ -157,7 +157,7 @@ test("Creem HMAC-SHA256 webhook signature verifies valid payloads and rejects ta
   const validSig = crypto.createHmac("sha256", secret).update(body).digest("hex");
 
   assert.equal(verifyCreemSignature(body, validSig, secret), true);
-  assert.equal(verifyCreemSignature(body + "x", validSig, secret), false);
+  assert.equal(verifyCreemSignature(`${body}x`, validSig, secret), false);
   assert.equal(verifyCreemSignature(body, "deadbeef", secret), false);
 });
 

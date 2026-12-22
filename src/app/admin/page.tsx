@@ -1,7 +1,7 @@
 "use client";
 
 import { Gift, ShieldCheck } from "lucide-react";
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useI18n } from "@/lib/i18n/provider";
 import { cn, formatDateTime, formatUsd } from "@/lib/utils";
 

@@ -2,7 +2,7 @@
 
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import React, { useState } from "react";
+import { useState } from "react";
 import { siteConfig } from "@/config/site";
 import { useI18n } from "@/lib/i18n/provider";
 

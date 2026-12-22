@@ -2,7 +2,7 @@
 
 import { ArrowRight, Search, Sparkles } from "lucide-react";
 import Link from "next/link";
-import React, { useState } from "react";
+import { useState } from "react";
 import { AgentSearchPanel } from "@/components/agent-search-panel";
 import { AnimatedBeamPipeline } from "@/components/animated-beam-pipeline";
 import { BentoShowcase } from "@/components/bento-showcase";

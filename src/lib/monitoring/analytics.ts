@@ -1,7 +1,7 @@
 import { siteConfig } from "../../config/site.ts";
 
-export const COOKIE_CONSENT_KEY = "aetherkit_cookie_consent";
-export const COOKIE_CONSENT_EVENT = "aetherkit:cookie-consent";
+export const COOKIE_CONSENT_KEY = `${siteConfig.brand.slug}_cookie_consent`;
+export const COOKIE_CONSENT_EVENT = `${siteConfig.brand.slug}:cookie-consent`;
 
 export type AnalyticsProps = Record<string, string | number | boolean | undefined>;
 

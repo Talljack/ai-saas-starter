@@ -1,7 +1,7 @@
 import { Resend } from "resend";
 import { siteConfig } from "@/config/site";
+import { getServerEnv } from "@/lib/env";
 import { logEvent } from "@/lib/monitoring/logger";
-import { isResendConfigured } from "@/lib/supabase/config";
 
 export async function sendTransactionalEmail(params: {
   to: string;
@@ -9,13 +9,14 @@ export async function sendTransactionalEmail(params: {
   html: string;
   text: string;
 }): Promise<{ sent: boolean }> {
-  if (!isResendConfigured()) {
+  const env = getServerEnv();
+  if (!env.RESEND_API_KEY) {
     return { sent: false };
   }
 
   try {
-    const resend = new Resend(process.env.RESEND_API_KEY!);
-    const from = process.env.RESEND_FROM_EMAIL?.trim() || siteConfig.brand.supportEmail;
+    const resend = new Resend(env.RESEND_API_KEY);
+    const from = env.RESEND_FROM_EMAIL || siteConfig.brand.supportEmail;
 
     await resend.emails.send({
       from: `${siteConfig.brand.name} <${from}>`,

@@ -2,14 +2,15 @@
 
 import { Trash2 } from "lucide-react";
 import Link from "next/link";
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { type GenerationRecord, LiveWorkbench } from "@/components/live-workbench";
+import { siteConfig } from "@/config/site";
 import { openAuthModal } from "@/lib/auth/events";
 import { useAuth } from "@/lib/auth/provider";
 import { useI18n } from "@/lib/i18n/provider";
 import { formatDateTime } from "@/lib/utils";
 
-const HISTORY_STORAGE_KEY = "aetherkit_studio_history";
+const HISTORY_STORAGE_KEY = `${siteConfig.brand.slug}_studio_history`;
 
 export default function StudioPage() {
   const { dict, locale } = useI18n();
