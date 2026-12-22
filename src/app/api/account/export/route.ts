@@ -74,7 +74,7 @@ export async function GET() {
     status: 200,
     headers: {
       "Content-Type": "application/json; charset=utf-8",
-      "Content-Disposition": 'attachment; filename="aetherkit-export.json"',
+      "Content-Disposition": 'attachment; filename="shipzero-export.json"',
     },
   });
 }

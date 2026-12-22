@@ -2,7 +2,7 @@ import type { Dictionary } from "./en";
 
 export const zh: Dictionary = {
   meta: {
-    title: "AetherKit | 生产级 AI SaaS 建站模板",
+    title: "ShipZero | 生产级 AI SaaS 建站模板",
     description:
       "基于 Next.js、Vercel AI SDK、Supabase 与 Stripe 的高复用 AI SaaS 模板，内置流式多模型接入、原子积分账本、支付闭环与双语主题。",
   },

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Production pre-launch verification gate for ai-saas-starter.
+ * Production pre-launch verification gate for shipzero.
  * Runs: (1) static anti-pattern audit, (2) TypeScript typecheck, (3) unit tests, (4) production Next.js build.
  */
 

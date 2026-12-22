@@ -1,9 +1,9 @@
 {
-  "name": "ai-saas-starter",
+  "name": "shipzero",
   "version": "1.0.0",
   "private": true,
   "bin": {
-    "create-ai-saas": "./scripts/create-saas.mjs"
+    "create-shipzero": "./scripts/create-saas.mjs"
   },
   "packageManager": "pnpm@9.15.1",
   "engines": {

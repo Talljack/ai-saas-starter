@@ -197,11 +197,11 @@ test("optional analytics stays disabled and safe no-op by default", () => {
   assert.doesNotThrow(() => trackEvent("ai_generate", { preset: "saas-copy" }));
 });
 
-test("create-ai-saas CLI scaffolds a clean rebranded project", () => {
+test("create-shipzero CLI scaffolds a clean rebranded project", () => {
   const cliPath = path.resolve("scripts/create-saas.mjs");
   if (!fs.existsSync(cliPath)) return;
 
-  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "create-ai-saas-test-"));
+  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "create-shipzero-test-"));
   const outDir = path.join(tmpRoot, "pulse-ai");
 
   try {

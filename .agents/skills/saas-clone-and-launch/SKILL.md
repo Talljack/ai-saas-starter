@@ -10,7 +10,7 @@ When a user asks you to adapt this template into a specific AI SaaS product (e.g
 
 ## Step 1 — Scaffold or Rebrand Identity (1 Command)
 
-- **Creating a new sibling project** (recommended): run the built-in `create-ai-saas` CLI:
+- **Creating a new sibling project** (recommended): run the built-in `create-shipzero` CLI:
 
   ```bash
   pnpm scaffold -- ../<product-slug> \

@@ -1,12 +1,12 @@
 <div align="center">
 
-# ai-saas-starter
+# ShipZero
 
 **把 AI SaaS 的上线周期从数周压缩到几天——基于 Next.js 16、Vercel AI SDK 7、Supabase RLS、Stripe + Creem 与 AI 原生工程 Skills 的单文件配置化建站模板。**
 
 [English](./README.md) | **简体中文**
 
-[![CI](https://github.com/Talljack/ai-saas-starter/actions/workflows/ci.yml/badge.svg)](https://github.com/Talljack/ai-saas-starter/actions/workflows/ci.yml)
+[![CI](https://github.com/Talljack/shipzero/actions/workflows/ci.yml/badge.svg)](https://github.com/Talljack/shipzero/actions/workflows/ci.yml)
 [![Next.js 16.5](https://img.shields.io/badge/Next.js-16.5-000000?style=flat&logo=next.js)](https://nextjs.org)
 [![AI SDK 7](https://img.shields.io/badge/Vercel_AI_SDK-7.1-111111?style=flat)](https://sdk.vercel.ai)
 [![pnpm](https://img.shields.io/badge/pnpm-9+-f69220?style=flat&logo=pnpm&logoColor=white)](https://pnpm.io)
@@ -17,7 +17,7 @@
 </div>
 
 <p align="center">
-  <img src="./public/images/hero-prism.jpg" alt="ai-saas-starter 纯黑曜石质感视觉主图" width="100%" />
+  <img src="./public/images/hero-prism.jpg" alt="shipzero 纯黑曜石质感视觉主图" width="100%" />
 </p>
 
 > [!TIP]
@@ -51,11 +51,11 @@ flowchart LR
 
 环境要求：**Node.js `>= 22`** 与 **`pnpm >= 9`**（仓库 `preinstall` 强制拦截 `npm` / `yarn`）。
 
-### 方式 A — 通过内置 CLI 一键生成新 SaaS 项目（`create-ai-saas`）
+### 方式 A — 通过内置 CLI 一键生成新 SaaS 项目（`create-shipzero`）
 
 ```bash
-git clone https://github.com/Talljack/ai-saas-starter.git
-cd ai-saas-starter
+git clone https://github.com/Talljack/shipzero.git
+cd shipzero
 pnpm install
 
 # 交互式脚手架向导
@@ -84,7 +84,7 @@ pnpm test:smoke     # 对运行中的服务执行 HTTP 路由与 API 契约冒�
 ## 目录结构
 
 ```text
-ai-saas-starter/
+shipzero/
 ├── .agents/skills/          # 4 套项目内建 AI Skills（UI、架构、实现、克隆改造）
 ├── .github/workflows/       # 4-Job GitHub Actions CI + Dependabot + PR 模板
 ├── content/blog/            # 本地 Markdown SSG 博客文章目录

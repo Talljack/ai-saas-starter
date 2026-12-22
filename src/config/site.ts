@@ -39,15 +39,15 @@ export const siteConfig = {
    * Switch `icon.type` between "letter" (monogram), "image" (custom logo URL in /public), or "svg".
    */
   brand: {
-    name: "AetherKit",
-    slug: "ai-saas-starter",
-    domain: "https://aetherkit.dev",
-    supportEmail: "support@aetherkit.dev",
-    twitterHandle: "@aetherkit",
-    githubRepo: "https://github.com/talljack/ai-saas-starter",
+    name: "ShipZero",
+    slug: "shipzero",
+    domain: "https://shipzero.dev",
+    supportEmail: "support@shipzero.dev",
+    twitterHandle: "@shipzero",
+    githubRepo: "https://github.com/Talljack/shipzero",
     icon: {
       type: "letter" as "letter" | "image",
-      letter: "A",
+      letter: "S",
       imageUrl: "/images/logo.png",
     },
   },
