@@ -75,11 +75,6 @@ export function Footer() {
                 </li>
               )}
               <li>
-                <Link href="/api/health" className="hover:text-[var(--text-primary)] transition-colors">
-                  {dict.footer.health}
-                </Link>
-              </li>
-              <li>
                 <Link href="/login" className="hover:text-[var(--text-primary)] transition-colors">
                   {dict.nav.signIn}
                 </Link>
