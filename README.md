@@ -18,6 +18,8 @@
 [![pnpm](https://img.shields.io/badge/pnpm-9+-f69220?style=flat-square&logo=pnpm&logoColor=white)](https://pnpm.io)
 [![License: MIT](https://img.shields.io/badge/License-MIT-222222?style=flat-square)](./LICENSE)
 
+[**Live Demo →**](https://shipzero.vercel.app) · [**Use This Template ↗**](https://github.com/Talljack/shipzero/generate) · [**Deploy with Vercel ▲**](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FTalljack%2Fshipzero)
+
 [Quick Start](#-1-minute-quick-start) · [Product Showcase](#-product-showcase) · [Why ShipZero](#-why-shipzero) · [Customization](#-5-step-customization) · [Agent Skills](#-ai-native-engineering)
 
 </div>
@@ -25,17 +27,23 @@
 <br />
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/hero-dark.png" />
-    <source media="(prefers-color-scheme: light)" srcset="./docs/screenshots/hero-light.png" />
-    <img alt="ShipZero Live AI Workbench in Dark & Light Mode" src="./docs/screenshots/hero-dark.png" width="100%" />
-  </picture>
+  <a href="https://shipzero.vercel.app">
+    <img alt="ShipZero Interactive Demo — AI Streaming, Agent Search, Floating Chat, Light/Dark & Billing" src="./docs/screenshots/demo.gif" width="100%" />
+  </a>
 </p>
 
 > [!TIP]
-> **Zero-Key Demo Mode**: Run `pnpm install && pnpm dev` without Supabase, Stripe, or LLM keys. Streaming AI Studio, Agent Search, Floating Chat, and Billing flows all work locally out of the box.
+> **Try Live Demo in 10 Seconds**: Open [**shipzero.vercel.app**](https://shipzero.vercel.app) or run `pnpm install && pnpm dev` locally without any API keys. Streaming AI Studio, Agent Search, Floating Chat, and Billing flows all run out of the box.
 
 ## Product Showcase
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/hero-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="./docs/screenshots/hero-light.png" />
+    <img alt="ShipZero Dark & Light Mode Hero" src="./docs/screenshots/hero-dark.png" width="100%" />
+  </picture>
+</p>
 
 <table>
   <tr>

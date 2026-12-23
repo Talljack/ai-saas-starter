@@ -18,11 +18,24 @@
 [![pnpm](https://img.shields.io/badge/pnpm-9+-f69220?style=flat-square&logo=pnpm&logoColor=white)](https://pnpm.io)
 [![License: MIT](https://img.shields.io/badge/License-MIT-222222?style=flat-square)](./LICENSE)
 
+[**在线 Live Demo →**](https://shipzero.vercel.app) · [**一键使用此模板 ↗**](https://github.com/Talljack/shipzero/generate) · [**一键部署到 Vercel ▲**](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FTalljack%2Fshipzero)
+
 [1 分钟上手](#-1-分钟快速上手) · [界面实拍](#-界面实拍) · [对比优势](#-为什么选-shipzero) · [5 步定制](#-5-步改造成你的产品) · [Agent Skills](#-ai-原生工程规范)
 
 </div>
 
 <br />
+
+<p align="center">
+  <a href="https://shipzero.vercel.app">
+    <img alt="ShipZero 实时交互演示 — 流式 AI 工作台、Agent 联网搜索、悬浮对话、明暗切换与支付" src="./docs/screenshots/demo.gif" width="100%" />
+  </a>
+</p>
+
+> [!TIP]
+> **10 秒在线试玩**：直接打开 [**shipzero.vercel.app**](https://shipzero.vercel.app) 或本地运行 `pnpm install && pnpm dev`（零密钥 Demo 模式），无需配置 Supabase、Stripe 或大模型 Key 即可体验完整流式 AI、联网搜索与支付流程。
+
+## 界面实拍
 
 <p align="center">
   <picture>
@@ -31,11 +44,6 @@
     <img alt="ShipZero 暗黑与浅色双主题真实首页工作台" src="./docs/screenshots/hero-dark.png" width="100%" />
   </picture>
 </p>
-
-> [!TIP]
-> **零密钥 Demo 模式**：无需提前配置 Supabase、Stripe 或任何大模型 Key，直接 `pnpm install && pnpm dev` 即可在本地完整体验流式 AI 工作台、Agent 联网搜索、右下角悬浮对话与支付流程。
-
-## 界面实拍
 
 <table>
   <tr>
