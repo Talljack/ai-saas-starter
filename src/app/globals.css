@@ -26,6 +26,7 @@
   --grid-line: rgba(9, 9, 11, 0.045);
   --spotlight-color: rgba(9, 9, 11, 0.06);
   --specular-top: rgba(255, 255, 255, 0.8);
+  --hero-glow: rgba(9, 9, 11, 0.055);
 }
 
 .dark {
@@ -46,6 +47,130 @@
   --grid-line: rgba(255, 255, 255, 0.045);
   --spotlight-color: rgba(255, 255, 255, 0.08);
   --specular-top: rgba(255, 255, 255, 0.09);
+  --hero-glow: rgba(255, 255, 255, 0.11);
+}
+
+/* Preset 2: Claude / Warm Editorial Paper & Terracotta */
+:root[data-theme-preset="claude"] {
+  --bg-canvas: #faf8f5;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f2ede6;
+  --bg-glass: rgba(250, 248, 245, 0.86);
+  --text-primary: #1a1816;
+  --text-secondary: #635c55;
+  --border-hairline: rgba(26, 24, 22, 0.09);
+  --border-strong: rgba(26, 24, 22, 0.2);
+  --cta-bg: #c96442;
+  --cta-hover: #b45333;
+  --cta-text: #ffffff;
+  --accent: #c96442;
+  --accent-hover: #b45333;
+  --accent-soft: rgba(201, 100, 66, 0.1);
+  --grid-line: rgba(26, 24, 22, 0.04);
+  --spotlight-color: rgba(201, 100, 66, 0.1);
+  --hero-glow: rgba(201, 100, 66, 0.11);
+}
+
+.dark[data-theme-preset="claude"] {
+  --bg-canvas: #141210;
+  --bg-surface: #1c1916;
+  --bg-subtle: #26221e;
+  --bg-glass: rgba(20, 18, 16, 0.84);
+  --text-primary: #f6f2eb;
+  --text-secondary: #a89f96;
+  --border-hairline: rgba(246, 242, 235, 0.1);
+  --border-strong: rgba(246, 242, 235, 0.22);
+  --cta-bg: #d97757;
+  --cta-hover: #e48668;
+  --cta-text: #141210;
+  --accent: #d97757;
+  --accent-hover: #e48668;
+  --accent-soft: rgba(217, 119, 87, 0.14);
+  --grid-line: rgba(246, 242, 235, 0.045);
+  --spotlight-color: rgba(217, 119, 87, 0.14);
+  --hero-glow: rgba(217, 119, 87, 0.18);
+}
+
+/* Preset 3: Linear / Raycast Glacial Indigo */
+:root[data-theme-preset="linear"] {
+  --bg-canvas: #f8f9fc;
+  --bg-surface: #ffffff;
+  --bg-subtle: #eef1f8;
+  --bg-glass: rgba(248, 249, 252, 0.86);
+  --text-primary: #0f1222;
+  --text-secondary: #555c78;
+  --border-hairline: rgba(15, 18, 34, 0.09);
+  --border-strong: rgba(99, 102, 241, 0.3);
+  --cta-bg: #4f46e5;
+  --cta-hover: #4338ca;
+  --cta-text: #ffffff;
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-soft: rgba(79, 70, 229, 0.09);
+  --grid-line: rgba(79, 70, 229, 0.05);
+  --spotlight-color: rgba(99, 102, 241, 0.11);
+  --hero-glow: rgba(99, 102, 241, 0.14);
+}
+
+.dark[data-theme-preset="linear"] {
+  --bg-canvas: #07080f;
+  --bg-surface: #0e101c;
+  --bg-subtle: #16192b;
+  --bg-glass: rgba(7, 8, 15, 0.82);
+  --text-primary: #f4f6ff;
+  --text-secondary: #8c93b0;
+  --border-hairline: rgba(165, 180, 252, 0.11);
+  --border-strong: rgba(129, 140, 248, 0.32);
+  --cta-bg: #6366f1;
+  --cta-hover: #818cf8;
+  --cta-text: #ffffff;
+  --accent: #818cf8;
+  --accent-hover: #a5b4fc;
+  --accent-soft: rgba(129, 140, 248, 0.15);
+  --grid-line: rgba(129, 140, 248, 0.06);
+  --spotlight-color: rgba(129, 140, 248, 0.15);
+  --hero-glow: rgba(99, 102, 241, 0.24);
+}
+
+/* Preset 4: Supabase / Terminal Emerald */
+:root[data-theme-preset="emerald"] {
+  --bg-canvas: #f7fbf9;
+  --bg-surface: #ffffff;
+  --bg-subtle: #eaf4ef;
+  --bg-glass: rgba(247, 251, 249, 0.86);
+  --text-primary: #0b1611;
+  --text-secondary: #4b6156;
+  --border-hairline: rgba(11, 22, 17, 0.09);
+  --border-strong: rgba(16, 185, 129, 0.32);
+  --cta-bg: #059669;
+  --cta-hover: #047857;
+  --cta-text: #ffffff;
+  --accent: #059669;
+  --accent-hover: #047857;
+  --accent-soft: rgba(5, 150, 105, 0.1);
+  --grid-line: rgba(5, 150, 105, 0.055);
+  --spotlight-color: rgba(16, 185, 129, 0.1);
+  --hero-glow: rgba(16, 185, 129, 0.13);
+}
+
+.dark[data-theme-preset="emerald"] {
+  --bg-canvas: #070b09;
+  --bg-surface: #0e1512;
+  --bg-subtle: #15211c;
+  --bg-glass: rgba(7, 11, 9, 0.82);
+  --text-primary: #f1faf5;
+  --text-secondary: #86a093;
+  --border-hairline: rgba(52, 211, 153, 0.11);
+  --border-strong: rgba(52, 211, 153, 0.3);
+  --cta-bg: #10b981;
+  --cta-hover: #34d399;
+  --cta-text: #04130c;
+  --accent: #34d399;
+  --accent-hover: #6ee7b7;
+  --accent-soft: rgba(52, 211, 153, 0.14);
+  --grid-line: rgba(52, 211, 153, 0.055);
+  --spotlight-color: rgba(52, 211, 153, 0.14);
+  --hero-glow: rgba(16, 185, 129, 0.22);
 }
 
 html {
@@ -78,16 +203,7 @@ body {
 }
 
 .chrome-spotlight {
-  background: radial-gradient(
-    ellipse 55% 45% at 50% 0%,
-    rgba(255, 255, 255, 0.11) 0%,
-    rgba(255, 255, 255, 0.03) 45%,
-    transparent 75%
-  );
-}
-
-:root:not(.dark) .chrome-spotlight {
-  background: radial-gradient(ellipse 55% 45% at 50% 0%, rgba(9, 9, 11, 0.05) 0%, transparent 70%);
+  background: radial-gradient(ellipse 60% 48% at 50% 0%, var(--hero-glow) 0%, transparent 74%);
 }
 
 /* Signature Metallic Silver / Chrome Headline Gradient */

@@ -1,6 +1,7 @@
 export type PlanId = "free" | "pro" | "lifetime";
 export type SkuId = "monthly" | "yearly" | "lifetime" | "credits_500";
 export type PaymentProvider = "stripe" | "creem" | "lemonsqueezy";
+export type ThemePreset = "obsidian" | "claude" | "linear" | "emerald";
 
 export interface SkuDefinition {
   id: SkuId;
@@ -54,10 +55,13 @@ export const siteConfig = {
 
   /**
    * 2. Theme & Multi-Language (i18n) Config
+   * Presets: "obsidian" (Vercel/Cursor), "claude" (Warm Editorial), "linear" (Glacial Indigo), "emerald" (Supabase)
    */
   theme: {
     defaultMode: "dark" as "dark" | "light" | "system",
+    preset: "obsidian" as ThemePreset,
     allowToggle: true,
+    allowPresetSwitcher: true,
   },
   i18n: {
     enabled: true,
