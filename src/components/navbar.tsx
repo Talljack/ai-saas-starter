@@ -1,24 +1,43 @@
 "use client";
 
-import { Command, Globe, Menu, Moon, Sun, User, X } from "lucide-react";
+import { Check, Command, Globe, Menu, Moon, Palette, Sun, User, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BrandMark } from "@/components/brand-mark";
 import { siteConfig } from "@/config/site";
 import { openAuthModal, openCommandPalette } from "@/lib/auth/events";
 import { useAuth } from "@/lib/auth/provider";
 import { useI18n } from "@/lib/i18n/provider";
-import { useTheme } from "@/lib/theme/provider";
+import { THEME_PRESETS, useTheme } from "@/lib/theme/provider";
 import { cn } from "@/lib/utils";
 
 export function Navbar() {
   const pathname = usePathname();
   const { dict, locale, toggleLocale } = useI18n();
-  const { theme, toggleTheme } = useTheme();
+  const { theme, preset, setPreset, toggleTheme } = useTheme();
   const { user } = useAuth();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const paletteRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onPointerDown = (e: MouseEvent) => {
+      if (paletteRef.current && !paletteRef.current.contains(e.target as Node)) {
+        setPaletteOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPaletteOpen(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -102,6 +121,54 @@ export function Navbar() {
               <Globe className="h-4 w-4" />
               <span className="hidden sm:inline">{locale === "en" ? "中文" : "EN"}</span>
             </button>
+          )}
+
+          {siteConfig.theme.allowPresetSwitcher && (
+            <div ref={paletteRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setPaletteOpen((v) => !v)}
+                aria-label={locale === "zh" ? "切换主题配色" : "Switch theme preset"}
+                aria-expanded={paletteOpen}
+                title={locale === "zh" ? "切换主题配色" : "Switch theme preset"}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] transition-colors duration-150"
+              >
+                <Palette className="h-4 w-4" />
+              </button>
+
+              {paletteOpen && (
+                <div className="absolute right-0 mt-2 w-44 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-1.5 shadow-2xl">
+                  {THEME_PRESETS.map((item) => {
+                    const active = item.id === preset;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => {
+                          setPreset(item.id);
+                          setPaletteOpen(false);
+                        }}
+                        className={cn(
+                          "flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium transition-colors duration-150",
+                          active
+                            ? "bg-[var(--bg-subtle)] text-[var(--text-primary)]"
+                            : "text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]",
+                        )}
+                      >
+                        <span className="flex items-center gap-2">
+                          <span
+                            className="h-3.5 w-3.5 rounded-full border border-white/20 shrink-0"
+                            style={{ backgroundColor: item.swatch }}
+                          />
+                          <span>{item.label[locale]}</span>
+                        </span>
+                        {active && <Check className="h-3.5 w-3.5 text-[var(--accent)]" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           )}
 
           {siteConfig.theme.allowToggle && (
