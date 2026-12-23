@@ -206,7 +206,7 @@ body {
   background: radial-gradient(ellipse 60% 48% at 50% 0%, var(--hero-glow) 0%, transparent 74%);
 }
 
-/* Signature Metallic Silver / Chrome Headline Gradient */
+/* Signature Theme-Aware Headline Gradient */
 .headline-gradient {
   background-image: linear-gradient(180deg, #09090b 0%, #52525b 100%);
   -webkit-background-clip: text;
@@ -215,10 +215,31 @@ body {
 }
 
 .dark .headline-gradient {
-  background-image: linear-gradient(180deg, #ffffff 20%, #a1a1aa 100%);
+  background-image: linear-gradient(180deg, #ffffff 18%, #a1a1aa 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+:root[data-theme-preset="claude"] .headline-gradient {
+  background-image: linear-gradient(135deg, #c96442 0%, #8f3d23 100%);
+}
+.dark[data-theme-preset="claude"] .headline-gradient {
+  background-image: linear-gradient(135deg, #f3a688 0%, #d97757 100%);
+}
+
+:root[data-theme-preset="linear"] .headline-gradient {
+  background-image: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+}
+.dark[data-theme-preset="linear"] .headline-gradient {
+  background-image: linear-gradient(135deg, #c7d2fe 0%, #818cf8 100%);
+}
+
+:root[data-theme-preset="emerald"] .headline-gradient {
+  background-image: linear-gradient(135deg, #059669 0%, #0d9488 100%);
+}
+.dark[data-theme-preset="emerald"] .headline-gradient {
+  background-image: linear-gradient(135deg, #a7f3d0 0%, #34d399 100%);
 }
 
 /* Specular Surface Card (Vercel / Cursor top-edge highlight) */
@@ -237,9 +258,9 @@ body {
 
 .dark .workbench-glow {
   box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.12),
-    0 32px 90px -24px rgba(0, 0, 0, 0.95),
-    0 0 90px -30px rgba(255, 255, 255, 0.12);
+    0 0 0 1px var(--border-strong),
+    0 32px 90px -24px rgba(0, 0, 0, 0.92),
+    0 0 84px -26px var(--hero-glow);
 }
 
 /* Interactive Monochrome Spotlight Card */
