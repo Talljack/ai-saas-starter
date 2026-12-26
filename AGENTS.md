@@ -18,6 +18,8 @@ When working in this repository, read the relevant skill under `.agents/skills/`
 | Command                                  | Purpose                                                                             |
 | ---------------------------------------- | ----------------------------------------------------------------------------------- |
 | `pnpm dev`                               | Start Next.js 16 Turbopack dev server (`http://localhost:3000`)                     |
+| `pnpm dev:kb`                            | Start dev server with zero-plaintext KeyBox memory injection (`.keybox.toml`)       |
+| `pnpm env:push`                          | Push `[env.prod]` secrets from `.keybox.toml` to Vercel via KeyBox + Touch ID       |
 | `pnpm lint`                              | Run strict Biome 2 check (`--error-on-warnings`, **0 errors & 0 warnings**)         |
 | `pnpm lint:fix`                          | Auto-fix safe Biome formatting & import ordering                                    |
 | `pnpm typecheck`                         | Run `tsc --noEmit`                                                                  |
