@@ -1,0 +1,17 @@
+# ==============================================================================
+# KeyBox Zero-Plaintext Project Config Template
+# Copy to `.keybox.toml` (or generate automatically via `kb init --from .env.local`),
+# then run `kb trust` and `pnpm dev:kb` — zero `.env.local` plaintext left on disk.
+# ==============================================================================
+
+[env]
+# SUPABASE_SERVICE_ROLE_KEY = "supabase/my-saas.service_role_key"
+# OPENAI_API_KEY = "openai/default"
+# STRIPE_SECRET_KEY = "stripe/test"
+# STRIPE_WEBHOOK_SECRET = "stripe-webhook/test"
+# RESEND_API_KEY = "resend/default"
+# TAVILY_API_KEY = "tavily/prod"
+
+[env.prod]
+# STRIPE_SECRET_KEY = "stripe/prod"
+# STRIPE_WEBHOOK_SECRET = "stripe-webhook/prod"
